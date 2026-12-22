@@ -1,0 +1,618 @@
+{
+  "version": "2026-11-30-official-02",
+  "policy_effective_from": "2026-01-01",
+  "policy_effective_until": "2026-12-31",
+  "policy_sign_date": "2026-02-26",
+  "handbook_effective_from": "2025-01-01",
+  "system_effective_from": "2026-11-01",
+  "interim_accepted": true,
+  "interim_note": "2026-11-30公司拍板：原临时口径全部定稿，6项按拍板修改、其余按默认执行；后续调整走新版本，不覆盖历史期间。",
+  "source_priority": [
+    "2026年AI政策及绩效考核细则.pdf",
+    "2026年户外政策及绩效考核细则.pdf",
+    "2026年线上政策及绩效考核细则.pdf",
+    "艾迪亚控股集团员工手册2025.1版本.pdf",
+    "考勤绩效提成政策(2).xlsx",
+    "考勤 提成 绩效规则(2).txt",
+    "各业务线10月提成绩效明细确认表（历史数据）"
+  ],
+  "authoritative_sources": [
+    {
+      "file": "2026年AI政策及绩效考核细则.pdf",
+      "parts": [
+        "艾迪亚2026年AI产品事业部销售政策执行办法",
+        "2026年AI销售业绩考核奖惩细则"
+      ],
+      "pages": 4,
+      "effective": "2026-01-01至2026-12-31",
+      "covers": [
+        "AI岗位目标与薪资结构",
+        "AI四档提成比例",
+        "AI核算金额公式",
+        "AI上词/回款/交付条件",
+        "AI评分奖惩"
+      ]
+    },
+    {
+      "file": "2026年户外政策及绩效考核细则.pdf",
+      "parts": [
+        "艾迪亚2026年户外销售政策实施办法",
+        "2026年户外销售业绩考核奖惩细则"
+      ],
+      "pages": 5,
+      "effective": "2026-01-01至2026-12-31",
+      "covers": [
+        "户外岗位目标与薪资结构",
+        "户外6/8/10阶梯提成",
+        "户外毛利润公式",
+        "双章/全款/发布完毕条件",
+        "户外评分奖惩"
+      ]
+    },
+    {
+      "file": "2026年线上政策及绩效考核细则.pdf",
+      "parts": [
+        "艾迪亚2026年线上销售政策实施办法",
+        "2026年互联网销售业绩考核奖惩细则"
+      ],
+      "pages": 5,
+      "effective": "2026-01-01至2026-12-31",
+      "covers": [
+        "线上岗位目标与薪资结构",
+        "线上6%与自主开发15%",
+        "代运营季度核算",
+        "线上毛利润公式",
+        "互联网评分奖惩"
+      ]
+    },
+    {
+      "file": "艾迪亚控股集团员工手册2025.1版本.pdf",
+      "parts": [
+        "第二章 办公室行政管理制度",
+        "第三章 人力资源管理制度",
+        "第四章 财务管理制度"
+      ],
+      "pages": 54,
+      "effective": "2025-01-01",
+      "covers": [
+        "考勤休假扣款原文",
+        "21.75日薪依据",
+        "事假分岗位扣款公式",
+        "北京/上海病假差异",
+        "薪资发放日与社保增减员",
+        "出差借款招待费报销审批链"
+      ]
+    }
+  ],
+  "resolved_by_official_documents": [
+    {
+      "topic": "新政策生效日与目标额对应",
+      "official_answer": "三份政策办法与奖惩细则均自2026-01-01生效、有效期至2026-12-31；目标额与岗位薪资结构在PDF中逐岗列明。旧表125000/150000为10月历史达标额。",
+      "source": "三份政策PDF第1页、第4页"
+    },
+    {
+      "topic": "税费与策划费基数",
+      "official_answer": "不再使用85%/70%系数：户外=甲方合同额−供应商合同成本−整体税费15%−策划费及税费30%−客户相关费用；线上=甲方合同额−项目成本−整体税费(项目利润额15%)−策划费及税费30%−客户相关费用；AI=甲方合同额−策划费及税费30%−客户相关费用及相关费用税费。",
+      "source": "户外PDF第2页、线上PDF第1-2页、AI PDF第1页"
+    },
+    {
+      "topic": "日薪基数21.75",
+      "official_answer": "员工手册明文规定日工资基数21.75，入职/离职当月=月薪/21.75×当月出勤天数；原反推口径得到制度依据。",
+      "source": "员工手册第34-35页"
+    },
+    {
+      "topic": "CRM接入",
+      "official_answer": "只读账号与9个实体全量取数已验证，字段映射已落地。",
+      "source": "scripts/import_crm.py 实测"
+    }
+  ],
+  "interim_items": [
+    {
+      "id": "R1",
+      "topic": "新政策生效日与目标额对应",
+      "decision": "三份政策PDF自2026-01-01生效、至2026-12-31；员工手册自2025-01-01施行；不追溯已发工资，自2026-01起按PDF口径试算差额提示",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    },
+    {
+      "id": "R2",
+      "topic": "税费与策划费基数",
+      "decision": "15%/30%等为制度核算参数与计算基数，不作税务申报税率；策划费、相关税费、其他客户费用分列，避免重复扣减",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    },
+    {
+      "id": "R3",
+      "topic": "考勤金额基数",
+      "decision": "迟到阈值按手册第37页（5分钟内不处理、≤1小时按1小时扣薪）；旷工扣全勤奖；事假超10天不按旷工仅提示人事核对",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    },
+    {
+      "id": "R4",
+      "topic": "旷工扣绩效基数与封顶",
+      "decision": "旷工扣50%绩效的基数取当月应发绩效，并按该员工绩效最高封顶值封顶（逐人配置封顶值）",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    },
+    {
+      "id": "R5",
+      "topic": "客户来源判定",
+      "decision": "取CRM客户类型字段；缺失时提示会计手动核对，不自动按公司分配兜底",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    },
+    {
+      "id": "R6",
+      "topic": "发放条件状态来源",
+      "decision": "CRM审批+王春宇执行台账优先；状态缺失即暂停发放并告警",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    },
+    {
+      "id": "R7",
+      "topic": "AI考核与提成金额口径",
+      "decision": "AI考核评分取合同签约额（不含客户相关费用），提成取核算金额，两字段分别入库不混用",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    },
+    {
+      "id": "R8",
+      "topic": "规则文档标题冲突",
+      "decision": "规则包按实际标题《互联网销售业绩考核奖惩细则》归档；线上办法第2页引用视为笔误",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    },
+    {
+      "id": "R9",
+      "topic": "工资表列口径",
+      "decision": "保持原有方式，按原列导入、不重新映射、不覆盖历史，仅标记差异",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    },
+    {
+      "id": "R10",
+      "topic": "成本分摊口径",
+      "decision": "房租物业按线上/户外/AI各1/3；人工社保按总部/线上/户外/AI核算，总部合计按三部门各1/3分摊；取消按人头分摊",
+      "temporary": false,
+      "decided_at": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "桌面/工作流/2026年AI政策及绩效考核细则.pdf",
+    "桌面/工作流/2026年户外政策及绩效考核细则.pdf",
+    "桌面/工作流/2026年线上政策及绩效考核细则.pdf",
+    "桌面/工作流/艾迪亚控股集团员工手册2025.1版本.pdf",
+    "桌面/工作流/考勤绩效提成政策(2).xlsx::考勤!A2:B20",
+    "桌面/工作流/考勤绩效提成政策(2).xlsx::绩效、提成!A2:H11",
+    "桌面/工作流/考勤 提成 绩效规则(2).txt",
+    "桌面/工作流/5、户外2026年10月份提成绩效明细确认表.xlsx::2026年全年业绩及阶梯提成计算!A2:M9",
+    "桌面/工作流/3、10月份考勤汇总签字版.xlsx::考勤表汇总"
+  ],
+  "attendance": {
+    "late": {
+      "free_within_minutes": 5,
+      "within_one_hour": "按1小时扣薪",
+      "over_one_hour_absent_days": 0.5,
+      "over_three_hours_absent_days": 1.0,
+      "tolerance_count_per_month": 3,
+      "written_warning_times": 6,
+      "written_warning_hours": 1,
+      "conflicting_clause": "已定稿按第37页；第45页3小时/20分钟口径不采用",
+      "source": "员工手册第37页（原始制度）；考勤绩效提成政策(2).xlsx::考勤!A9:B13",
+      "written_warning_source": "按第37页（5分钟内/累计1小时）；第45页口径不采用"
+    },
+    "missing_punch": {
+      "single_side_as_late_within_minutes": 5,
+      "unsigned_within_week_as_absent": true,
+      "tolerance_count_per_month": 3,
+      "absent_lt_3h_days": 0.5,
+      "absent_gt_3h_days": 1.0,
+      "full_attendance_makeup_max": 3,
+      "full_attendance_bonus": 100,
+      "source": "员工手册第37页（原始制度）"
+    },
+    "out_punch": {
+      "free_times_per_month": 2,
+      "excess_penalty": 50,
+      "source": "员工手册第37页（原始制度）"
+    },
+    "personal_leave": {
+      "annual_limit_days": 10,
+      "excess_as_absent": false,
+      "unpaid": true,
+      "deduction_formula_non_sales": "(固定工资+绩效+各类补贴+综合奖金)/21.75*事假天数",
+      "deduction_formula_sales": "(基本工资+各类补贴)/21.75*事假天数",
+      "conflicting_clause": "已定稿：事假超10天不按旷工；手册20天以上不享受年假/辞退条款保留提示",
+      "source": "员工手册第36、38页（原始制度）",
+      "over_limit_action": "仅提示人事核对，不按旷工处理"
+    },
+    "sick_leave": {
+      "evidence_required": [
+        "三级以上公立医院病假单",
+        "挂号凭证",
+        "病历卡",
+        "费用单据"
+      ],
+      "evidence_hours": 72,
+      "missing_evidence_as_absent": true,
+      "daily_pay_rate": 0.5,
+      "over_days": 10,
+      "over_10_days_formula": "前10天按日薪50%扣薪；超过10天部分按北京市最低月工资2540×80%=2032元/月 ÷ 21.75 = 93.43元/天为支付下限，扣薪=日薪-93.43（不低于0）",
+      "beijing_min_monthly_wage": 2540,
+      "beijing_min_wage_pending": false,
+      "shanghai_under_6_months_by_service_years": {
+        "lt2": 0.6,
+        "2to4": 0.7,
+        "4to6": 0.8,
+        "6to8": 0.9,
+        "gte8": 1.0
+      },
+      "shanghai_over_6_months_by_service_years": {
+        "lt1": 0.4,
+        "1to3": 0.5,
+        "gte3": 0.6
+      },
+      "city_pending": false,
+      "source": "员工手册第39-40页（原始制度）",
+      "beijing_min_wage_source": "北京市上年度最低月工资标准（待财务确认具体数值后填入）",
+      "supported_cities": [
+        "北京",
+        "上海"
+      ],
+      "city_rules": {
+        "北京": "按手册第39页；超10天部分按2540×80%÷21.75=93.43元/天为下限",
+        "上海": "按用户2026-11-30指示统一按北京口径（2032元/月），原分档规则保留备查"
+      },
+      "unconfirmed_param_action": "none",
+      "unconfirmed_param_note": "参数已按北京官方公布政策确认，允许正式算薪；如当地法定标准高于北京口径，需人工复核后调整",
+      "beijing_min_hourly_wage": 27.7,
+      "sick_pay_floor_rate": 0.8,
+      "sick_pay_floor_monthly": 2032,
+      "sick_pay_floor_daily": 93.43,
+      "min_wage_source": "人社部《全国各省自治区直辖市最低工资标准情况（截至2026-10-01）》北京月最低2540/小时27.7；北京人社微信公众号确认2540",
+      "sick_floor_source": "《北京市工资支付规定》第21条：病假工资不得低于本市最低工资标准的80%（北京三中院2026-09案例援引）",
+      "unified_city_policy": "用户2026-11-30指示：非北京城市病假口径统一按北京官方最新政策执行（2540×80%=2032元/月）；原上海分档规则保留备查但不再启用"
+    },
+    "annual_leave": {
+      "brackets": [
+        {
+          "min_years": 1,
+          "max_years": 10,
+          "days": 5
+        },
+        {
+          "min_years": 10,
+          "max_years": 20,
+          "days": 10
+        },
+        {
+          "min_years": 20,
+          "max_years": null,
+          "days": 15
+        }
+      ],
+      "prorate_formula": "days / 12 * 入职月数",
+      "evidence_beijing": "社保及纳税凭证",
+      "use_before": "次年3月1日",
+      "source": "员工手册第42页（原始制度）"
+    },
+    "absent": {
+      "deduct_current_day_pay": true,
+      "performance_reduction_rate": 0.5,
+      "also_deduct_full_attendance_bonus": true,
+      "source": "员工手册第37-38页（原始制度）"
+    },
+    "weekly_report": {
+      "deadline_weekday": "FRI",
+      "penalty": 50,
+      "source": "3、10月份考勤汇总签字版.xlsx::周报统计"
+    },
+    "salary_basis": {
+      "paid_days_per_month": 21.75,
+      "hours_per_day": 8,
+      "daily_wage_formula": "当月工资 / 21.75",
+      "hourly_wage_formula": "日薪 / 8",
+      "performance_reduction_base": "当月应发绩效，按该员工绩效最高封顶值封顶",
+      "interim": false,
+      "source": "员工手册第34-35页（原始制度明文）；7、2026年10月工资表-签字.xls反推验证",
+      "performance_cap_per_employee": true
+    },
+    "scope": {
+      "attendance_applies_to": "副总以下级别员工",
+      "handbook_applies_to": "所有员工（含试用期、兼职、临时人员）",
+      "conflict_pending": false,
+      "source": "员工手册第36页 vs 第52-53页",
+      "resolved": "手册正文适用副总以下、附则含所有员工：考勤扣款规则统一适用于全体员工，管理层不例外（2026-11-30 口径）"
+    }
+  },
+  "payroll": {
+    "salary_structure": "税前薪资总额=固定工资+绩效工资+司龄工资+补助/津贴+奖金或提成",
+    "probation_rate": 0.8,
+    "payday": "每月15日（遇节假日提前）银行代发上月工资",
+    "social_insurance_cutoff_day": 15,
+    "deductions": [
+      "个人所得税",
+      "社保公积金个人部分",
+      "个人负担但公司已垫支费用",
+      "其他协议扣款",
+      "法规制度规定扣款"
+    ],
+    "approval_chains": {
+      "travel": "部门负责人→人力资源→总经理→财务审核→出纳结算",
+      "entertainment": "直属领导→分公司总经理→集团副总裁→集团总裁，抄送分公司出纳及总部财务",
+      "loan": "部门经理审核→总部会计及总裁审批→总部放款→出纳领款"
+    },
+    "source": "员工手册第19、33-35、51-52页"
+  },
+  "commission": {
+    "common": {
+      "overall_tax_rate": 0.15,
+      "planning_fee_tax_rate": 0.3,
+      "gross_factor": 0.85,
+      "overdue_months": 2,
+      "overdue_reduction_rate": 0.2,
+      "period_months": 6,
+      "performance_threshold_rate": 0.5,
+      "performance_cap_rate": 1.0,
+      "performance_salary_cap": 1.0,
+      "score_base": 100,
+      "score_per_percent": 1,
+      "score_cap": 220,
+      "grades": {
+        "S": "90+",
+        "A+": "80-89",
+        "A": "60-79",
+        "B": "40-59",
+        "C": "<40"
+      },
+      "rewards": {
+        "quarter_S": 3000,
+        "half_S_annual_leave_days": 5,
+        "half_S_bonus": 5000,
+        "year_S": 15000,
+        "grade_C_salary_reduction": 0.2
+      },
+      "review_deadlines": {
+        "monthly": "次月5日前",
+        "quarterly": "下季首月10日前",
+        "half_yearly": "半年度结束后15日内",
+        "yearly": "次年1月20日前"
+      },
+      "source": "三份政策PDF第1-2页、奖惩细则第4-5页"
+    },
+    "outdoor": {
+      "base_rate": 0.06,
+      "tier2_threshold": 1000000,
+      "tier2_add_rate": 0.02,
+      "tier3_threshold": 2000000,
+      "tier3_rate": 0.1,
+      "self_developed_rate": 0.15,
+      "account_period_rate": 0.06,
+      "calc_basis": "甲方合同额-供应商合同成本-整体税费15%-策划费及税费30%-客户相关费用",
+      "contract_over_one_year": "按每年度计算业绩和提成，满一年度次月发放",
+      "note": "旧表I列0.02为加计点，6%+2%=8%，与政策100-200万按8%等价；200万以上旧表M列公式仅取超出部分，待会计复核。",
+      "source": "2026年户外政策及绩效考核细则.pdf第1-2页"
+    },
+    "online": {
+      "base_rate": 0.06,
+      "self_developed_rate": 0.15,
+      "project_rate": 0.06,
+      "project_note": "项目制合同与项目组平均分配，参与人员由公司确定",
+      "calc_basis": "甲方合同额-项目成本-整体税费(项目利润额15%)-策划费及税费30%-客户相关费用",
+      "source": "2026年线上政策及绩效考核细则.pdf第1-2页"
+    },
+    "online_frame": {
+      "rate": 0.06,
+      "basis": "季度实际执行数据；季度提成每季度结束次月核算",
+      "quarter_definition": [
+        "1-3月",
+        "4-6月",
+        "7-9月",
+        "10-12月"
+      ],
+      "source": "2026年线上政策及绩效考核细则.pdf第1-2页"
+    },
+    "ai": {
+      "planning_tax_rate": 0.3,
+      "self_developed": {
+        "direct": 0.16,
+        "agent": 0.08
+      },
+      "company_assigned": {
+        "direct": 0.08,
+        "agent": 0.05
+      },
+      "calc_basis": "甲方合同额-客户策划费及税费30%-客户相关费用及相关费用税费",
+      "assessment_basis": "合同签约额（不包含客户相关费用）",
+      "cutoff_day": 25,
+      "delivery_rule": "25日及之前交付当月核算，25日以后次月核算",
+      "over_six_months": "签订超过6个月以上的合同，按每6个月计算业绩",
+      "source": "2026年AI政策及绩效考核细则.pdf第1-2页"
+    },
+    "barter": {
+      "rate": 0.1,
+      "basis": "货品接收全部完毕；现金部分可计入业绩并按现金提成累加",
+      "source": "2026年户外政策及绩效考核细则.pdf第1-2页"
+    },
+    "targets": {
+      "online": {
+        "manager": {
+          "monthly": 125000,
+          "yearly": 1500000,
+          "title": "销售经理",
+          "salary_total": 7000,
+          "base_salary": 5000,
+          "performance_salary": 2000
+        },
+        "senior": {
+          "monthly": 150000,
+          "yearly": 1800000,
+          "title": "高级销售经理",
+          "salary_total": 9000,
+          "base_salary": 6500,
+          "performance_salary": 2500
+        },
+        "vp": {
+          "monthly": 216000,
+          "yearly": 2200000,
+          "title": "销售副总监",
+          "salary_total": 12000,
+          "base_salary": 8500,
+          "performance_salary": 3500
+        }
+      },
+      "outdoor": {
+        "manager": {
+          "monthly": 125000,
+          "yearly": 1500000,
+          "title": "销售经理",
+          "salary_total": 7000,
+          "base_salary": 5000,
+          "performance_salary": 2000
+        },
+        "senior": {
+          "monthly": 150000,
+          "yearly": 1800000,
+          "title": "高级销售经理",
+          "salary_total": 9000,
+          "base_salary": 6500,
+          "performance_salary": 2500
+        },
+        "vp": {
+          "monthly": 180000,
+          "yearly": 2200000,
+          "title": "销售副总监、总监",
+          "salary_total": 12000,
+          "base_salary": 8500,
+          "performance_salary": 3500
+        }
+      },
+      "ai": {
+        "manager": {
+          "monthly": 125000,
+          "yearly": 1500000,
+          "title": "销售经理",
+          "salary_total": 6000,
+          "base_salary": 4000,
+          "performance_salary": 2000
+        },
+        "senior": {
+          "monthly": 150000,
+          "yearly": 1800000,
+          "title": "高级销售经理",
+          "salary_total": 10000,
+          "base_salary": 7000,
+          "performance_salary": 3000
+        },
+        "vp": {
+          "monthly": 180000,
+          "yearly": 2200000,
+          "title": "销售副总监、总监",
+          "salary_total": 12000,
+          "base_salary": 8000,
+          "performance_salary": 4000
+        }
+      },
+      "legacy_2026_10": {
+        "standard_monthly": 125000,
+        "partial_monthly": 150000
+      },
+      "source": "三份政策PDF第1页"
+    },
+    "effective_by_period": {
+      "2026-01 onwards": "policy_2026_11",
+      "no_retroactive": true,
+      "note": "自2026-01起按PDF口径计算，不追溯已发工资"
+    },
+    "client_type_missing_action": "提示会计手动核对，不自动按公司分配",
+    "performance": {
+      "note": "销售业绩口径（2026-12-11 用户拍板）：与提成业绩一致、各项目加总。户外/线上保留整体税费15%，按要求去掉「策划费及税费30%」与「客户相关费用」两项扣减；AI 按政策用合同签约额，扣客户相关费用（关联该项目的差旅费、策划费等）。",
+      "excluded_deductions": [
+        "策划费及税费30%",
+        "客户相关费用"
+      ],
+      "overall_tax_rate": 0.15,
+      "lines": {
+        "outdoor": "(合同额合计-成本合计)*(1-0.15)",
+        "online": "(合同额合计-成本合计)*(1-0.15)",
+        "ai": "合同签约额-客户相关费用（客户相关费用=关联该项目的差旅费、策划费等，来源 CRM 报销）"
+      },
+      "exclude_accounting_types": [
+        "未执行"
+      ],
+      "crm_fill": "业务线/合同额/成本缺失时按项目名对齐 CRM 同名合同补齐（大表无合同编号，只能按名称对齐）",
+      "source": "2026年三份政策及绩效考核细则 + 用户 2026-12-11 口径确认",
+      "customer_related_cost": {
+        "definition": "客户相关费用=关联该项目的差旅费、策划费等费用（2026-12-11 用户定义）",
+        "source": "data/staging/crm_expense.csv（state=已同意）",
+        "match": "优先 客户名→CRM销售合同 crm_id→报销合同字段（精确）；否则 客户品牌名 匹配报销项目名/事由（兜底）",
+        "applies_to": [
+          "ai"
+        ],
+        "note": "CRM 报销多数未关联项目，能匹配到的金额有限，coverage 中给出命中项目数与金额"
+      },
+      "remove_in_other_lines": [
+        "策划费及税费30%",
+        "客户相关费用"
+      ]
+    }
+  },
+  "conflicts_to_resolve": [
+    "已于2026-11-30全部定稿；详见 interim_items 与方案第10章。",
+    "迟到阈值按第37页；旷工扣全勤奖；事假超10天不按旷工。",
+    "旷工扣50%绩效按当月应发绩效并以该员工绩效封顶值封顶。",
+    "自2026-01起按PDF口径、不追溯已发工资。",
+    "CRM客户类型缺失提示会计手动核对；工资表保持原有方式。",
+    "成本分摊按所属部门+总部人头+四方位均摊+总部再三分。"
+  ],
+  "confirmed_at": "2026-11-30",
+  "cost_allocation": {
+    "version": "2026-11-30-revised-01",
+    "confirmed_at": "2026-11-30",
+    "staff_by_department": {
+      "source": "8、2026年内账经营情况表.xlsx::人工明细",
+      "key": "所属部门",
+      "departments": [
+        "总部",
+        "线上",
+        "户外",
+        "AI"
+      ],
+      "scope": "人工、社保等人员成本按人工明细中的所属部门归集核算"
+    },
+    "headquarters_staff": "总部合计数据按线上/户外/AI三个部门各三分之一分摊（取消原按人头分摊规则）",
+    "person_headcount_allocation_removed": true,
+    "beijing_fixed_office": "房租物业等固定办公费用按线上/户外/AI三个部门各三分之一分摊（取消原四方均摊及总部中转）",
+    "headquarters_pool": "总部归集费用（含总部人工社保与房租分摊）按线上/户外/AI三个部门各三分之一分摊",
+    "allocation_check": "每个成本来源分摊合计必须等于来源金额，尾差计入最后一个部门",
+    "source": "用户2026-11-30修订；桌面/工作流/8、2026年内账经营情况表.xlsx"
+  },
+  "unconfirmed_parameters": {
+    "version": "2026-11-30-official-02",
+    "gate": "none",
+    "items": [
+      {
+        "path": "attendance.sick_leave.beijing_min_monthly_wage",
+        "status": "confirmed",
+        "owner": "财务",
+        "impact": "超10天病假工资",
+        "resolved_at": "2026-11-30",
+        "resolved_by": "用户指示：按北京官方公布最新政策执行",
+        "value": 2540,
+        "source": "人社部《全国各省自治区直辖市最低工资标准情况（截至2026-10-01）》北京月最低2540/小时27.7；北京人社微信公众号确认2540"
+      },
+      {
+        "path": "attendance.sick_leave.city_pending",
+        "status": "confirmed",
+        "owner": "财务",
+        "impact": "非北京/上海城市病假口径",
+        "resolved_at": "2026-11-30",
+        "resolved_by": "用户指示：按北京官方公布最新政策执行",
+        "value": "统一按北京口径2032元/月",
+        "source": "《北京市工资支付规定》第21条：病假工资不得低于本市最低工资标准的80%（北京三中院2026-09案例援引）"
+      }
+    ],
+    "note": "两项参数已按北京官方最新政策确认，算薪门禁解除；正式算薪仍需会计发起+独立批准人批准"
+  }
+}

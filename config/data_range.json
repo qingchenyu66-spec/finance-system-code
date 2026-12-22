@@ -1,0 +1,43 @@
+{
+  "version": "2026-12-09-data-range-03",
+  "invoice_report": {
+    "start": "2026-12-01",
+    "note": "出纳发票明细/汇总报表独立起始日期，仅本报表生效；原发票草稿页与其他CRM抓取仍按 2026-01 起。"
+  },
+  "start": "2026-01",
+  "end": null,
+  "note": "系统只在界面与报表中展示 2026-01 起的 CRM / 钉钉及财务数据。原始 CSV 文件保留不删除，后期需要更早数据时把 start 改回对应月份即可恢复显示。",
+  "linked_date_sources": {
+    "invoice_draft.csv": {
+      "source": "crm_invoice.csv",
+      "id_fields": ["crm_id", "invoiceNumber"],
+      "date_field": "createdOn",
+      "note": "发票草稿 source_ref 末段可能为 invoiceNumber（如 25000135-0149）或 crm_id（如 063-xxxx），关联 CRM 原始发票表 createdOn 取期间"
+    },
+    "expense_claim_draft.csv": {
+      "source": "crm_expense.csv",
+      "id_fields": ["crm_id"],
+      "date_field": "createdOn",
+      "note": "报销草稿 source_ref 末段为 CRM 报销单 crm_id，关联 CRM 原始报销表 createdOn 取期间"
+    }
+  },
+  "period_fields": {
+    "ledger.csv": ["period"],
+    "contract.csv": ["completed_month"],
+    "salary_legacy.csv": ["source_ref"],
+    "commission_legacy.csv": ["source_ref"],
+    "att_dingtalk.csv": ["source_ref"],
+    "att_signed.csv": ["source_ref"],
+    "exec_ai.csv": ["实际服务时间"],
+    "exec_outdoor.csv": ["实际发布时间"],
+    "exec_online.csv": ["执行时间"],
+    "crm_approval.csv": ["approved_at"],
+    "crm_lead_draft.csv": ["assigned_at"],
+    "ledger_draft.csv": ["period"]
+  },
+  "source_ref_parse": "从 source_ref 中按 YYYY年M月 或 YYYY-MM 提取期间",
+  "applies_to": [
+    "月度报表", "人员工资", "销售提成绩效", "经营驾驶舱", "项目经营",
+    "年度成本预估", "工作台待办", "钉钉历史月份", "CRM草稿核对", "出纳发票明细汇总报表"
+  ]
+}

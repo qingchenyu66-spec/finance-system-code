@@ -1,0 +1,843 @@
+{
+  "银行流水": {
+    "file": "银行流水_模板.xlsx",
+    "columns": [
+      {
+        "cn": "日期",
+        "key": "date",
+        "type": "日期",
+        "required": true,
+        "desc": "格式 YYYY-MM-DD，如 2026-10-15"
+      },
+      {
+        "cn": "账户名称",
+        "key": "bank_account",
+        "type": "文本",
+        "required": true,
+        "desc": "输入关键字自动匹配完整账户名称，公司自动带出"
+      },
+      {
+        "cn": "收付款单位",
+        "key": "counterparty",
+        "type": "文本",
+        "required": false,
+        "desc": "对方单位或个人名称"
+      },
+      {
+        "cn": "摘要",
+        "key": "summary",
+        "type": "文本",
+        "required": true,
+        "desc": "交易摘要"
+      },
+      {
+        "cn": "收入金额",
+        "key": "income",
+        "type": "金额",
+        "required": false,
+        "desc": "收入金额，支出留空"
+      },
+      {
+        "cn": "支出金额",
+        "key": "expense",
+        "type": "金额",
+        "required": false,
+        "desc": "支出金额，收入留空"
+      },
+      {
+        "cn": "一级科目",
+        "key": "subject_level1",
+        "type": "文本",
+        "required": true,
+        "desc": "业务/费用/往来；往来下再选其他应收款、其他应付款、内部往来、入资款"
+      },
+      {
+        "cn": "二级科目",
+        "key": "subject_level2",
+        "type": "文本",
+        "required": false,
+        "desc": "按一级科目联动，如业务下广告业务、费用下办公费"
+      },
+      {
+        "cn": "明细科目",
+        "key": "subject_detail",
+        "type": "文本",
+        "required": false,
+        "desc": "费用类二级科目下的明细，如房租、电费"
+      },
+      {
+        "cn": "公司",
+        "key": "company",
+        "type": "文本",
+        "required": true,
+        "desc": "根据账户名称自动带出，无需手填"
+      },
+      {
+        "cn": "部门分类",
+        "key": "dept_category",
+        "type": "文本",
+        "required": false,
+        "desc": "总部/线上/户外/AI/往来"
+      },
+      {
+        "cn": "备注",
+        "key": "note",
+        "type": "文本",
+        "required": false,
+        "desc": "补充说明"
+      }
+    ]
+  },
+  "现金收支": {
+    "file": "现金收支_模板.xlsx",
+    "columns": [
+      {
+        "cn": "日期",
+        "key": "date",
+        "type": "日期",
+        "required": true,
+        "desc": "YYYY-MM-DD"
+      },
+      {
+        "cn": "项目",
+        "key": "project",
+        "type": "文本",
+        "required": true,
+        "desc": "关联项目"
+      },
+      {
+        "cn": "事由",
+        "key": "reason",
+        "type": "文本",
+        "required": true,
+        "desc": "收支事由"
+      },
+      {
+        "cn": "收付方向",
+        "key": "direction",
+        "type": "文本",
+        "required": true,
+        "desc": "收 / 支"
+      },
+      {
+        "cn": "金额",
+        "key": "amount",
+        "type": "金额",
+        "required": true,
+        "desc": "正数"
+      },
+      {
+        "cn": "经办人",
+        "key": "handler",
+        "type": "文本",
+        "required": true,
+        "desc": "经办人姓名"
+      },
+      {
+        "cn": "凭证号",
+        "key": "voucher_no",
+        "type": "文本",
+        "required": false,
+        "desc": "凭证编号"
+      },
+      {
+        "cn": "备注",
+        "key": "note",
+        "type": "文本",
+        "required": false,
+        "desc": "补充说明"
+      }
+    ]
+  },
+  "付款登记": {
+    "file": "付款登记_模板.xlsx",
+    "columns": [
+      {
+        "cn": "合同编号",
+        "key": "contract_id",
+        "type": "文本",
+        "required": true,
+        "desc": "CRM合同编号或内部编号"
+      },
+      {
+        "cn": "对应项目",
+        "key": "project",
+        "type": "文本",
+        "required": true,
+        "desc": "项目名称"
+      },
+      {
+        "cn": "收款方",
+        "key": "payee",
+        "type": "文本",
+        "required": true,
+        "desc": "收款单位名称"
+      },
+      {
+        "cn": "金额",
+        "key": "amount",
+        "type": "金额",
+        "required": true,
+        "desc": "付款金额"
+      },
+      {
+        "cn": "付款日期",
+        "key": "pay_date",
+        "type": "日期",
+        "required": true,
+        "desc": "YYYY-MM-DD"
+      },
+      {
+        "cn": "付款账户",
+        "key": "bank_account",
+        "type": "文本",
+        "required": true,
+        "desc": "付款银行账户"
+      },
+      {
+        "cn": "凭证",
+        "key": "voucher_no",
+        "type": "文本",
+        "required": false,
+        "desc": "凭证号或附件名"
+      },
+      {
+        "cn": "备注",
+        "key": "note",
+        "type": "文本",
+        "required": false,
+        "desc": "补充说明"
+      }
+    ]
+  },
+  "合同大表": {
+    "file": "合同大表_模板.xlsx",
+    "columns": [
+      {
+        "key": "project_status",
+        "cn": "项目情况",
+        "type": "文本",
+        "required": true,
+        "desc": "已完成/服务中/未开始/已取消；对应提成发放条件1",
+        "ph": "已完成"
+      },
+      {
+        "key": "completed_month",
+        "cn": "项目完成月份",
+        "type": "文本",
+        "required": false,
+        "desc": "YYYY-MM；对应项目当月提成发放条件2",
+        "ph": "2026-11"
+      },
+      {
+        "key": "accounting_type",
+        "cn": "合同所属核算类型",
+        "type": "文本",
+        "required": true,
+        "options": [
+          "算绩效-常规",
+          "算绩效-框架执行",
+          "框架",
+          "仅算提成使用"
+        ],
+        "desc": "户外=算绩效-常规；线上=算绩效-框架执行；AI=框架；仅算提成使用",
+        "ph": "算绩效"
+      },
+      {
+        "key": "contract_year",
+        "cn": "合同所属年份（收到）",
+        "type": "文本",
+        "required": false,
+        "desc": "如 2026年；核算当年经营指标",
+        "ph": "2026年"
+      },
+      {
+        "key": "exec_month",
+        "cn": "执行月份",
+        "type": "文本",
+        "required": false,
+        "desc": "YYYY-MM；绩效考核条件2",
+        "ph": "2026-11"
+      },
+      {
+        "key": "received_month",
+        "cn": "合同收到月份",
+        "type": "文本",
+        "required": false,
+        "desc": "YYYY-MM；提成与绩效发放条件2",
+        "ph": "2026-11"
+      },
+      {
+        "key": "company",
+        "cn": "签约公司",
+        "type": "文本",
+        "required": false,
+        "desc": "主体区分",
+        "ph": "签约主体"
+      },
+      {
+        "key": "project_name",
+        "cn": "项目名称",
+        "type": "文本",
+        "required": true,
+        "desc": "销售业务确认单名称",
+        "ph": "确认单名称"
+      },
+      {
+        "key": "contract_type",
+        "cn": "合同类型",
+        "type": "文本",
+        "required": false,
+        "options": [
+          "常规合同-户外",
+          "常规合同-线上",
+          "常规合同-AI",
+          "公众号代运营合同",
+          "视频号代运营合同",
+          "项目制合同"
+        ],
+        "ph": "常规合同"
+      },
+      {
+        "key": "client_type",
+        "cn": "客户类型",
+        "type": "文本",
+        "required": false,
+        "options": [
+          "直客",
+          "自主开发"
+        ],
+        "ph": "直客"
+      },
+      {
+        "key": "biz_line",
+        "cn": "项目类型",
+        "type": "文本",
+        "required": false,
+        "options": [
+          "户外",
+          "线上",
+          "AI"
+        ],
+        "desc": "说明表称「业务类型」",
+        "ph": "户外"
+      },
+      {
+        "key": "sales",
+        "cn": "销售",
+        "type": "文本",
+        "required": false,
+        "desc": "负责人",
+        "ph": "姓名"
+      },
+      {
+        "key": "media",
+        "cn": "媒介",
+        "type": "文本",
+        "required": false,
+        "desc": "对接媒介负责人",
+        "ph": "姓名"
+      },
+      {
+        "key": "payee",
+        "cn": "收入-公司名称",
+        "group": "收款方",
+        "type": "文本",
+        "required": false,
+        "desc": "回款主体",
+        "ph": "回款主体"
+      },
+      {
+        "key": "total_amount",
+        "cn": "全款金额",
+        "group": "收款方",
+        "type": "金额",
+        "required": false,
+        "desc": "合同/收入全款金额",
+        "ph": "10000"
+      },
+      {
+        "key": "receivable",
+        "cn": "应收金额",
+        "group": "收款方",
+        "type": "金额",
+        "required": false,
+        "ph": "10000"
+      },
+      {
+        "key": "receivable_due",
+        "cn": "应收日期",
+        "group": "收款方",
+        "type": "日期",
+        "required": false,
+        "ph": "2026-11-30"
+      },
+      {
+        "key": "received",
+        "cn": "实收金额",
+        "group": "收款方",
+        "type": "金额",
+        "required": false,
+        "ph": "10000"
+      },
+      {
+        "key": "received_date",
+        "cn": "收款月份",
+        "group": "收款方",
+        "type": "文本",
+        "required": false,
+        "desc": "YYYY-MM",
+        "ph": "2026-11"
+      },
+      {
+        "key": "unpaid",
+        "cn": "未回款",
+        "group": "收款方",
+        "type": "金额",
+        "required": false,
+        "desc": "留空则按全款−实收自动计算",
+        "ph": "自动"
+      },
+      {
+        "key": "cost_vendor",
+        "cn": "成本-公司名称",
+        "group": "成本方",
+        "type": "文本",
+        "required": false,
+        "desc": "成本归属主体",
+        "ph": "成本主体"
+      },
+      {
+        "key": "cost_amount",
+        "cn": "全款金额",
+        "group": "成本方",
+        "type": "金额",
+        "required": false,
+        "desc": "成本全款金额",
+        "ph": "10000"
+      },
+      {
+        "key": "cost_due",
+        "cn": "应付金额",
+        "group": "成本方",
+        "type": "金额",
+        "required": false,
+        "ph": "10000"
+      },
+      {
+        "key": "cost_due_date",
+        "cn": "应付日期",
+        "group": "成本方",
+        "type": "日期",
+        "required": false,
+        "ph": "2026-11-30"
+      },
+      {
+        "key": "cost_paid",
+        "cn": "实付金额",
+        "group": "成本方",
+        "type": "金额",
+        "required": false,
+        "ph": "10000"
+      },
+      {
+        "key": "cost_paid_date",
+        "cn": "实付日期",
+        "group": "成本方",
+        "type": "日期",
+        "required": false,
+        "ph": "2026-11"
+      },
+      {
+        "key": "unpaid_pay",
+        "cn": "未付款",
+        "group": "成本方",
+        "type": "金额",
+        "required": false,
+        "desc": "留空则按应付−实付自动计算",
+        "ph": "自动"
+      },
+      {
+        "key": "gross_profit",
+        "cn": "利润",
+        "type": "金额",
+        "required": false,
+        "desc": "说明表称「毛利润」；留空按全款−成本自动计算",
+        "ph": "自动"
+      }
+    ]
+  },
+  "项目执行台账": {
+    "file": "项目执行台账_模板.xlsx",
+    "columns": [
+      {
+        "cn": "业务线",
+        "key": "biz_line",
+        "type": "文本",
+        "required": true,
+        "desc": "户外 / AI / 线上"
+      },
+      {
+        "cn": "CRM确认单项目名称",
+        "key": "crm_project",
+        "type": "文本",
+        "required": false,
+        "desc": "与CRM一致"
+      },
+      {
+        "cn": "项目",
+        "key": "project",
+        "type": "文本",
+        "required": true,
+        "desc": "项目简称"
+      },
+      {
+        "cn": "销售",
+        "key": "sales",
+        "type": "文本",
+        "required": false,
+        "desc": "销售人员"
+      },
+      {
+        "cn": "发布/完成情况",
+        "key": "status",
+        "type": "文本",
+        "required": true,
+        "desc": "已完成/正常发布中/服务期内"
+      },
+      {
+        "cn": "完成月份",
+        "key": "completed_month",
+        "type": "文本",
+        "required": false,
+        "desc": "YYYY-MM"
+      },
+      {
+        "cn": "执行月份",
+        "key": "exec_month",
+        "type": "文本",
+        "required": false,
+        "desc": "YYYY-MM"
+      },
+      {
+        "cn": "核算类型",
+        "key": "accounting_type",
+        "type": "文本",
+        "required": false,
+        "desc": "框架/按执行/按签约"
+      },
+      {
+        "cn": "优化词语/媒体形式",
+        "key": "media_form",
+        "type": "文本",
+        "required": false,
+        "desc": "AI优化词或媒介形式"
+      },
+      {
+        "cn": "实际服务/发布时间",
+        "key": "actual_time",
+        "type": "文本",
+        "required": false,
+        "desc": "YYYY-MM-DD 或时间段"
+      },
+      {
+        "cn": "备注",
+        "key": "note",
+        "type": "文本",
+        "required": false,
+        "desc": "补充说明"
+      }
+    ]
+  },
+  "线上框架执行": {
+    "file": "线上框架执行_模板.xlsx",
+    "columns": [
+      {
+        "cn": "月份",
+        "key": "month",
+        "type": "文本",
+        "required": true,
+        "desc": "YYYY-MM"
+      },
+      {
+        "cn": "项目",
+        "key": "project",
+        "type": "文本",
+        "required": true,
+        "desc": "项目名称"
+      },
+      {
+        "cn": "执行金额",
+        "key": "exec_amount",
+        "type": "金额",
+        "required": true,
+        "desc": "当月执行收入"
+      },
+      {
+        "cn": "媒介成本项",
+        "key": "cost_item",
+        "type": "文本",
+        "required": true,
+        "desc": "奖品采购/刷量/拍摄等"
+      },
+      {
+        "cn": "成本金额",
+        "key": "cost_amount",
+        "type": "金额",
+        "required": true,
+        "desc": "对应成本金额"
+      },
+      {
+        "cn": "供应商",
+        "key": "vendor",
+        "type": "文本",
+        "required": false,
+        "desc": "供应商名称"
+      },
+      {
+        "cn": "备注",
+        "key": "note",
+        "type": "文本",
+        "required": false,
+        "desc": "补充说明"
+      }
+    ]
+  },
+  "推广费用": {
+    "file": "推广费用_模板.xlsx",
+    "columns": [
+      {
+        "cn": "月份",
+        "key": "month",
+        "type": "文本",
+        "required": true,
+        "desc": "YYYY-MM"
+      },
+      {
+        "cn": "费用项",
+        "key": "fee_item",
+        "type": "文本",
+        "required": true,
+        "desc": "费用名称"
+      },
+      {
+        "cn": "金额",
+        "key": "amount",
+        "type": "金额",
+        "required": true,
+        "desc": "费用金额"
+      },
+      {
+        "cn": "归属业务线",
+        "key": "biz_line",
+        "type": "文本",
+        "required": true,
+        "desc": "AI / 户外 / 线上 / 总部"
+      },
+      {
+        "cn": "经办人",
+        "key": "handler",
+        "type": "文本",
+        "required": false,
+        "desc": "经办人"
+      },
+      {
+        "cn": "备注",
+        "key": "note",
+        "type": "文本",
+        "required": false,
+        "desc": "补充说明"
+      }
+    ]
+  },
+  "工资表": {
+    "file": "工资表_模板.xlsx",
+    "columns": [
+      {
+        "cn": "期间",
+        "key": "period",
+        "type": "文本",
+        "required": true,
+        "desc": "YYYY-MM，如 2026-10；决定归属月份"
+      },
+      {
+        "cn": "姓名",
+        "key": "name",
+        "type": "文本",
+        "required": true,
+        "desc": "员工姓名"
+      },
+      {
+        "cn": "公司",
+        "key": "company",
+        "type": "文本",
+        "required": true,
+        "desc": "核算主体"
+      },
+      {
+        "cn": "当月工资",
+        "key": "monthly_wage",
+        "type": "金额",
+        "required": true,
+        "desc": "当月应发基本工资口径"
+      },
+      {
+        "cn": "实际出勤天数",
+        "key": "actual_days",
+        "type": "数字",
+        "required": false,
+        "desc": "考勤确认天数"
+      },
+      {
+        "cn": "绩效",
+        "key": "performance",
+        "type": "金额",
+        "required": false,
+        "desc": "财务确认绩效"
+      },
+      {
+        "cn": "提成",
+        "key": "commission",
+        "type": "金额",
+        "required": false,
+        "desc": "提成金额"
+      },
+      {
+        "cn": "业绩奖金",
+        "key": "bonus",
+        "type": "金额",
+        "required": false,
+        "desc": "业绩奖金"
+      },
+      {
+        "cn": "其他扣款",
+        "key": "other_deduction",
+        "type": "金额",
+        "required": false,
+        "desc": "真实扣款（非应发），多数为0"
+      },
+      {
+        "cn": "社保",
+        "key": "social_insurance",
+        "type": "金额",
+        "required": false,
+        "desc": "个人社保"
+      },
+      {
+        "cn": "公积金",
+        "key": "housing_fund",
+        "type": "金额",
+        "required": false,
+        "desc": "个人公积金"
+      },
+      {
+        "cn": "个税",
+        "key": "individual_tax",
+        "type": "金额",
+        "required": false,
+        "desc": "个税系统确认数"
+      },
+      {
+        "cn": "实发工资",
+        "key": "net_pay",
+        "type": "金额",
+        "required": true,
+        "desc": "最终实发数"
+      },
+      {
+        "cn": "备注",
+        "key": "note",
+        "type": "文本",
+        "required": false,
+        "desc": "补充说明"
+      }
+    ]
+  },
+  "成本与分摊": {
+    "file": "成本与分摊_模板.xlsx",
+    "columns": [
+      {
+        "cn": "期间",
+        "key": "period",
+        "type": "文本",
+        "required": true,
+        "desc": "YYYY-MM"
+      },
+      {
+        "cn": "费用类型",
+        "key": "fee_type",
+        "type": "文本",
+        "required": true,
+        "desc": "房租物业/人员社保/推广费/营业税金"
+      },
+      {
+        "cn": "部门",
+        "key": "dept",
+        "type": "文本",
+        "required": true,
+        "desc": "总部/线上/户外/AI，或三部门分摊填待分摊"
+      },
+      {
+        "cn": "金额",
+        "key": "amount",
+        "type": "金额",
+        "required": true,
+        "desc": "费用金额"
+      },
+      {
+        "cn": "分摊方式",
+        "key": "alloc_method",
+        "type": "文本",
+        "required": false,
+        "desc": "三部门各1/3 / 总部再均摊等"
+      },
+      {
+        "cn": "备注",
+        "key": "note",
+        "type": "文本",
+        "required": false,
+        "desc": "补充说明"
+      }
+    ]
+  },
+  "账户期初余额": {
+    "file": "账户期初余额_模板.xlsx",
+    "columns": [
+      {
+        "cn": "账户名称",
+        "key": "bank_account",
+        "type": "文本",
+        "required": true,
+        "desc": "从固定账户清单下拉选择"
+      },
+      {
+        "cn": "期初日期",
+        "key": "opening_date",
+        "type": "日期",
+        "required": true,
+        "desc": "YYYY-MM-DD，该账户期初余额生效日"
+      },
+      {
+        "cn": "期初余额",
+        "key": "opening_balance",
+        "type": "金额",
+        "required": true,
+        "desc": "期初余额，可正可负"
+      },
+      {
+        "cn": "公司",
+        "key": "company",
+        "type": "文本",
+        "required": false,
+        "desc": "根据账户名称自动带出"
+      },
+      {
+        "cn": "备注",
+        "key": "note",
+        "type": "文本",
+        "required": false,
+        "desc": "补充说明"
+      }
+    ]
+  }
+}

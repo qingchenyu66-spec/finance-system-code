@@ -1,0 +1,23 @@
+# 真实业务数据与产物——仅本地保存，绝不入库
+data/
+logs/
+outputs/
+converted/
+
+# 敏感配置——含员工、账号、钉钉凭据，仅本地保存
+config/users.json
+config/users.json.bak-*
+config/roles.json
+config/roles.json.bak-*
+config/employee_ledger.json
+config/employee_status.json
+config/dingtalk.json
+config/attendance_overrides.json
+
+# Python 运行缓存
+__pycache__/
+*.pyc
+.DS_Store
+
+# 工作记忆，不入库
+.workbuddy/

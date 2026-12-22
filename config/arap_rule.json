@@ -1,0 +1,38 @@
+{
+  "version": "2026-12-07-arap-01",
+  "note": "会计 2026-12-07 拍板：保留合同大表口径，加排除规则；AI sheet 全额并入应收；金蝶石家庄以系统2026年99999为准；微盈印力两个供应商都计入。",
+  "source": "1、合同登记-2026年OK.xlsx 合同项目明细表 + 合同项目明细表 (AI)",
+  "receive": {
+    "exclude_year_before": 2026,
+    "exclude_not_executed": false,
+    "exclude_vendor_keywords": [],
+    "not_executed_note": "用户 2026-12-07 拍板：应收侧不按执行月份排除。会计口径把养固健（141.9万）、北控文创（14万）等未执行合同计入应收；仅排除年份<2026。",
+    "ai_sheet": {
+      "enabled": true,
+      "sheet": "合同项目明细表 (AI)",
+      "unpaid_column": 24,
+      "mode": "append",
+      "note": "10 笔合计 ¥135,387 全额并入应收（含2笔各¥2,500未执行项）"
+    },
+    "whitelist": [
+      {"project": "金蝶软件2026年石家庄高铁刷屏", "amount": 99999,
+       "note": "以系统2026年¥99,999为准，属应收账款；不采用会计2027年¥199,998"}
+    ]
+  },
+  "pay": {
+    "exclude_year_before": 2026,
+    "exclude_not_executed": false,
+    "exclude_vendor_keywords": ["坏账处理"],
+    "not_executed_note": "用户 2026-12-07 追加确认：应付侧同样不按执行月份排除，与应收口径对称；会计口径把云工场等未执行成本方计入应付。仅排除年份<2026与坏账处理。",
+    "vendor_note": "成本方含「坏账处理」字样的排除（海信日立4.8万、海忠恒5.2万、浦江智隆0.675万）。",
+    "keep_both_vendors": [
+      {"project": "微盈印力中心大虾片2026-2027",
+       "vendors": ["印力商用置业有限公司", "恒瑞侨香物业发展(深圳)有限公司"],
+       "note": "两个供应商是同一笔业务的不同供应商，用户拍板两笔都计入"}
+    ]
+  },
+  "month_grouping": {
+    "note": "沿用既有口径：有完成月份取完成月份，无则取执行月份；未执行合同单列不混入当月/累计。",
+    "unchanged": true
+  }
+}

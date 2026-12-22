@@ -1,0 +1,7 @@
+{
+  "version": "1",
+  "aliases": {},
+  "force_biz_line": {},
+  "exclude": [],
+  "note": "aliases 里写「原始名(或归一后) -> 目标归一名」做人工合并；force_biz_line 写「关键词 -> 户外/线上/AI」强制业务线；exclude 里的项目不建主记录"
+}

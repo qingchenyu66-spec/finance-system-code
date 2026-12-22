@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>财务经营系统 · 艾迪亚控股集团</title>
+<link rel="stylesheet" href="/static/app.css?v=20261215-sync2">
+</head>
+<body>
+<div id="login" class="login">
+  <div class="login-card">
+    <div class="brand">艾迪亚控股集团 · 财务经营系统</div>
+    <p class="muted">仅限公司内网访问 · 请输入登录名和密码</p>
+    <form id="loginForm" onsubmit="doLogin(event)">
+      <label class="field"><span>登录名</span><input id="loginUser" type="text" autocomplete="username" placeholder="请输入登录名" required></label>
+      <label class="field"><span>密码</span><input id="loginPass" type="password" autocomplete="current-password" placeholder="请输入密码" required></label>
+      <div id="loginError" class="login-error"></div>
+      <button class="btn primary wide" type="submit">登 录</button>
+    </form>
+    <div class="login-foot">规则包 <span id="loginVersion">—</span> · 所有草稿需人工确认后才入账</div>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand sm">艾迪亚控股集团 · 财务经营系统</div>
+    <div class="top-right">
+      <span id="who" class="who"></span>
+      <button class="btn ghost" onclick="openPasswordDialog()">修改密码</button>
+      <button class="btn ghost" onclick="logout()">退出</button>
+    </div>
+  </header>
+  <div id="contractBanner"></div>
+  <nav id="tabs" class="tabs"></nav>
+  <main id="main" class="main"></main>
+</div>
+
+<div id="pwdDialog" class="dialog hidden">
+  <div class="dialog-card">
+    <h3>修改密码</h3>
+    <label class="field"><span>原密码</span><input id="oldPwd" type="password" autocomplete="current-password"></label>
+    <label class="field"><span>新密码（至少 6 位）</span><input id="newPwd" type="password" autocomplete="new-password"></label>
+    <div id="pwdError" class="login-error"></div>
+    <div class="row">
+      <button class="btn primary" onclick="submitPassword()">保存</button>
+      <button class="btn ghost" onclick="closePasswordDialog()">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/charts.js?v=20261215-sync2"></script>
+<script src="/static/grid_table.js?v=20261215-sync2"></script>
+<script src="/static/app.js?v=20261215-sync2"></script>
+</body>
+</html>

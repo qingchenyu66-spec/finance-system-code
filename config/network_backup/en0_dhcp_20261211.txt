@@ -1,0 +1,9 @@
+service=Wi-Fi
+mode=DHCP (自动)
+ip=192.168.1.196
+mask=255.255.254.0
+router=192.168.1.1
+dns_ipv4=192.168.1.1
+dns_ipv6=fe80::1%en0
+rollback_command=sudo networksetup -setdhcp Wi-Fi
+backup_time=2026-12-11

@@ -1,0 +1,263 @@
+:root{--ink:#1b2430;--sub:#5b6675;--line:#e3e8ef;--bg:#f5f7fa;--card:#fff;--blue:#1f5fa8;--blue-soft:#eaf2fc;--green:#137a6a;--green-soft:#e8f6f3;--amber:#a86b12;--amber-soft:#fff5e3;--red:#b03737;--red-soft:#fdeeee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.hidden{display:none!important}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:40px;width:min(720px,100%);box-shadow:0 8px 30px rgba(20,40,70,.06)}
+.brand{font-size:22px;font-weight:600;color:var(--blue)}
+.brand.sm{font-size:16px}
+.muted{color:var(--sub);font-size:13px}
+.login-foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:12px}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:24px}
+.role{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;cursor:pointer;text-align:left;transition:.15s}
+.role:hover{border-color:var(--blue);background:var(--blue-soft)}
+.role b{display:block;font-size:15px;margin-bottom:4px}
+.role span{color:var(--sub);font-size:12px}
+.topbar{height:60px;background:#12335c;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.top-right{display:flex;align-items:center;gap:14px}
+.who{font-size:13px;opacity:.9}
+.tabs{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:0 28px;overflow-x:auto}
+.tab{border:0;background:transparent;padding:13px 16px;color:var(--sub);cursor:pointer;font-size:14px;white-space:nowrap;border-bottom:2px solid transparent}
+.tab.active{color:var(--blue);border-color:var(--blue);font-weight:600}
+.main{max-width:calc(100% - 3cm);width:calc(100% - 3cm);box-sizing:border-box;margin:0 auto;padding:26px 20px 60px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi b{display:block;font-size:24px;color:var(--blue)}
+.kpi span{font-size:12px;color:var(--sub)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+.panel h3{margin:0 0 12px;font-size:16px;color:#24415f}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input,button{font:inherit}
+select,input{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.topbar .btn.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+.btn.danger{color:var(--red);border-color:#e9b8b8}
+.table-wrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:8px}
+/* 纯展示报表：内容放不下时让长文本换行，别把整张表撑到需要横向拖动（2026-12-11） */
+.table-wrap table td{white-space:normal;line-height:1.45}
+.table-wrap table td[nowrap],.table-wrap table td.num{white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:700px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#eef3fb;position:sticky;top:0;z-index:1}
+tr:last-child td{border-bottom:0}
+tr.departing-row td{background:#ffd9d9;color:#8b0000;font-weight:700;box-shadow:inset 0 1px 0 #f2b8b8}
+tr.departing-row td:first-child{border-left:4px solid #c62828}
+tr.override-row td{background:#fff6df;color:#7a4b00}
+tr.override-row td:first-child{border-left:4px solid #d46b08}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px}
+.tag.pending{background:var(--amber-soft);color:var(--amber)}
+.tag.confirmed{background:var(--green-soft);color:var(--green)}
+.tag.rejected{background:var(--red-soft);color:var(--red)}
+.note{background:var(--amber-soft);border:1px solid #f3d7a5;border-radius:10px;padding:12px 16px;margin:12px 0;font-size:13px}
+.note.ok{background:var(--green-soft);border-color:#bfe3d6}
+.note.blue{background:var(--blue-soft);border-color:#c8dcf3}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.bar{height:8px;border-radius:4px;background:#eef2f7;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.hint{font-size:12px;color:var(--sub);margin-top:8px}
+.field{display:block;margin:18px 0}
+.field span{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+.field input{display:block;width:100%;padding:10px 12px;font-size:14px}
+.login-error{color:var(--red);font-size:13px;min-height:20px;margin:6px 0}
+.btn.wide{width:100%;padding:11px;font-size:15px;margin-top:6px}
+.dialog{position:fixed;inset:0;background:rgba(15,30,50,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:10}
+.dialog-card{background:#fff;border-radius:14px;padding:26px;width:min(380px,100%);box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.dialog-card h3{margin:0 0 4px;font-size:17px}
+.note.amber{background:var(--amber-soft);border-color:#f3d7a5}
+.task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0}
+.task-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;cursor:default;transition:.15s}
+.task-card:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(31,95,168,.08)}
+.task-name{font-size:13px;color:var(--sub)}
+.task-num{font-size:28px;font-weight:600;color:var(--blue);margin:6px 0}
+.task-foot{font-size:12px;color:var(--sub)}
+.task-foot a{color:var(--blue);text-decoration:none}
+.chart-wrap{width:100%;overflow:hidden}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.chart-legend-row{display:flex;gap:18px;justify-content:center;margin-top:8px;font-size:12px;color:var(--sub)}
+.chart-legend{display:inline-flex;align-items:center;gap:6px}
+.chart-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.donut-legend{flex:1;min-width:160px}
+.donut-legend-item{display:flex;align-items:center;gap:8px;font-size:12px;margin:6px 0}
+.donut-legend-item i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.donut-legend-item span{flex:1;color:var(--sub)}
+.donut-legend-item b{font-weight:600}
+.prog-item{margin:14px 0}
+.prog-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.prog-head b{color:var(--sub);font-weight:500}
+.report-pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;cursor:pointer;color:var(--sub);font-size:13px;transition:.15s}
+.report-pill:hover{border-color:var(--blue);color:var(--blue)}
+.report-pill.active{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+
+/* ---------- 数据录入与审批（2026-12-01） ---------- */
+.entry-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 16px;flex-wrap:wrap}
+.file-btn{position:relative;overflow:hidden;cursor:pointer}
+.entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:20px}
+.entry-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:.15s;box-shadow:0 2px 8px rgba(20,40,70,.03)}
+.entry-card:hover{border-color:var(--blue);background:var(--blue-soft);transform:translateY(-2px);box-shadow:0 6px 18px rgba(31,95,168,.1)}
+.entry-card-icon{width:44px;height:44px;border-radius:12px;background:var(--blue-soft);color:var(--blue);font-size:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.entry-card-body{flex:1;min-width:0}
+.entry-card-body b{display:block;font-size:15px;color:var(--ink)}
+.entry-card-body span{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.entry-card-plus{font-size:22px;color:var(--blue);font-weight:300}
+.modal-mask{position:fixed;inset:0;background:rgba(18,35,60,.42);display:flex;align-items:center;justify-content:center;padding:20px;z-index:999}
+.modal-mask.hidden{display:none}
+.modal-box{background:#fff;border-radius:16px;padding:26px 28px;width:min(720px,100%);max-height:88vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.modal-box h3{margin:0 0 18px;font-size:18px;color:#24415f}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+.form-field label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:5px}
+.form-field input,.form-field select{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;color:var(--ink)}
+.form-field input:focus,.form-field select:focus{outline:none;border-color:var(--blue)}
+.form-field .hint{font-size:11px;color:var(--sub);margin-top:3px;min-height:14px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.btn.sm{padding:5px 11px;font-size:12px;border-radius:7px}
+.num{text-align:right}
+/* 余额看板：固定列宽，避免公司列吃掉空白导致数字列位置漂移（2026-12-11） */
+.bal-table{table-layout:auto;width:100%}
+.bal-table .spacer{width:auto;border:0;padding:0}
+.bal-table th{text-align:left;padding:10px 12px}
+.bal-table th.num{text-align:right}
+.bal-table td{padding:9px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bal-table td.num{font-variant-numeric:tabular-nums}
+.bal-table tbody tr:hover td{background:#f7fafd}
+
+/* ---------- 表格化批量录入（2026-12-03） ---------- */
+.bulk-grid-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.bulk-grid{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;min-width:max-content}
+.bulk-grid th,.bulk-grid td{border-right:1px solid #e3e9f0;border-bottom:1px solid #e3e9f0;padding:0;height:34px;white-space:nowrap}
+.bulk-grid th{position:sticky;top:0;z-index:2;background:#f3f6fa;color:var(--sub);font-weight:600;padding:0 8px;text-align:center}
+.bulk-grid td.row-no{position:sticky;left:0;z-index:1;background:#f8fafc;color:var(--sub);text-align:center;width:42px;padding:0 6px;font-variant-numeric:tabular-nums}
+.bulk-grid th.row-no{left:0;z-index:3}
+.bulk-grid input,.bulk-grid select{width:100%;min-width:100px;border:0;background:transparent;color:var(--ink);padding:7px 8px;font-size:12px;box-sizing:border-box}
+.bulk-grid input:focus,.bulk-grid select:focus{outline:2px solid var(--blue);outline-offset:-2px;background:#f0f6ff}
+.bulk-grid td.has-error input,.bulk-grid td.has-error select{background:#fff1f0}
+.bulk-grid td.has-error{position:relative}
+.bulk-grid td.has-error::after{content:'';position:absolute;right:0;top:0;border-top:8px solid #c0392b;border-left:8px solid transparent}
+.bulk-grid .grid-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bulk-grid .grid-tools label{font-size:13px;color:var(--sub)}
+.bulk-grid .grid-tools select{border:1px solid var(--line);border-radius:7px;padding:5px 9px;background:#fff;color:var(--ink);font-size:13px}
+.bulk-grid .grid-msg{font-size:12px;color:var(--sub);margin-left:auto}
+.bulk-grid .grid-msg.ok{color:#0F6E56}
+.bulk-grid .grid-msg.err{color:#A32D2D}
+
+/* ---------- 费用汇总表：科目分组 × 月份（2026-12-04） ---------- */
+.expense-matrix{border-collapse:collapse;width:100%;font-size:11px;min-width:0;table-layout:fixed}
+.expense-matrix th,.expense-matrix td{border:1px solid #d9e2ec;padding:4px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 费用汇总表整表展开：不横向/纵向滚动，直接看到横向合计与纵向合计（2026-12-11） */
+/* 2026-12-11：整表改为可滚动，高度约为原来一半（原 864px → 432px），表头吸顶 */
+.table-wrap.expense-full{overflow:auto;max-height:432px}
+.table-wrap.expense-full .expense-matrix thead th{position:sticky;top:0;z-index:3;background:#eef3f9;box-shadow:inset 0 -1px 0 #d9e2ec}
+.table-wrap.expense-full .expense-matrix{table-layout:fixed;font-size:10px}
+.table-wrap.expense-full .expense-matrix th,.table-wrap.expense-full .expense-matrix td{padding:3px 3px;font-size:10px}
+.expense-matrix thead th{position:sticky;top:0;z-index:2;background:#e9f4e6;color:#1d4d2a;font-weight:600;text-align:center}
+.expense-matrix th:first-child,.expense-matrix th:nth-child(2),.expense-matrix td:nth-child(2){text-align:left}
+.expense-matrix td.grp{background:#f2f8f0;color:#1d4d2a;font-weight:600;text-align:left;vertical-align:middle}
+.expense-matrix tbody tr:last-child td{background:#f6fafc;font-weight:600}
+.expense-matrix td.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 类 Excel 表格组件 GridTable（2026-12-04） ---------- */
+.gt-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.gt-toolbar label{font-size:13px;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+.gt-toolbar input,.gt-toolbar select{border:1px solid var(--line);border-radius:7px;padding:5px 9px;background:#fff;color:var(--ink);font-size:13px}
+.gt-msg{font-size:12px;color:var(--sub);min-height:16px}
+.gt-msg.ok{color:#0F6E56}
+.gt-wrap{overflow:auto;max-height:460px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.gt-table{border-collapse:separate;border-spacing:0;width:auto;font-size:12px;min-width:0;table-layout:fixed}
+.gt-table th,.gt-table td{border-right:1px solid #e3e9f0;border-bottom:1px solid #e3e9f0;padding:0;height:38px;white-space:nowrap}
+.gt-table th{position:sticky;top:0;z-index:3;background:#f3f6fa;color:var(--sub);font-weight:600;padding:0 6px;text-align:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 两行表头：第 1 行分组标题（收款方/成本方），第 2 行字段名（2026-12-11） */
+.gt-table.gt-has-group thead tr:first-child th{height:28px;background:#e7eef7;color:#24415f}
+.gt-table.gt-has-group thead tr:nth-child(2) th{top:28px}
+.gt-table th.gt-group{text-align:center;font-weight:700;letter-spacing:.5px;border-bottom:1px solid #cfdae7}
+/* 录入表格：浅斑马纹 + 空白行淡色，4 行空白时更像 Excel 网格 */
+.gt-table tbody tr:nth-child(even) td.gt-cell{background:#fbfcfe}
+.gt-table tbody tr:hover td.gt-cell{background:#f5f9ff}
+.gt-cell.gt-blank input::placeholder{color:#b6c1cd}
+.gt-table tbody tr:first-child td.gt-no{color:#185FA5;font-weight:600}
+.gt-table th .gt-sort{cursor:pointer;display:inline-block;padding:4px 2px}
+.gt-table th .gt-sort i{font-style:normal;color:#185FA5;font-size:10px}
+.gt-table th.gt-filtered{background:#e8f2ff}
+.gt-fn{float:right;border:0;background:transparent;color:#7a8794;cursor:pointer;font-size:12px;padding:2px 4px;border-radius:4px}
+.gt-fn:hover{background:#dae6f3;color:#185FA5}
+.gt-table td.gt-no,.gt-table th.gt-no{position:sticky;left:0;z-index:2;background:#f8fafc;color:var(--sub);text-align:center;width:42px;min-width:42px;padding:0 6px;font-variant-numeric:tabular-nums;user-select:none;cursor:default}
+.gt-table th.gt-no{z-index:4}
+.gt-cell input,.gt-cell select{width:100%;min-width:0;border:0;background:transparent;color:var(--ink);padding:7px 8px;font-size:12px;box-sizing:border-box;outline:0}
+.gt-cell input:focus,.gt-cell select:focus{outline:2px solid var(--blue);outline-offset:-2px;background:#f0f6ff}
+.gt-cell.gt-sel{background:#e8f2ff}
+.gt-cell.gt-sel input:focus,.gt-cell.gt-sel select:focus{background:#e8f2ff}
+.gt-cell.gt-error{background:#fff1f0}
+.gt-rowno{background:#eef4ff!important}
+.gt-selrow td.gt-no{background:#dceaff!important;color:#185FA5;font-weight:600}
+.gt-read{display:block;padding:7px 8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gt-table td.gt-empty{text-align:center;color:var(--sub);padding:18px;min-width:300px}
+.gt-filter-panel{position:fixed;z-index:9999;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,40,70,.16);padding:12px;width:250px;font-size:12px}
+.gt-filter-title{font-weight:600;color:var(--ink);margin-bottom:8px}
+.gt-filter-panel .gt-fall{display:block;padding:4px 0;border-bottom:1px solid var(--line)}
+.gt-flist{max-height:240px;overflow:auto;padding:6px 0}
+.gt-flist label{display:block;padding:3px 0;cursor:pointer}
+.gt-fbtns{display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+.gt-menu{position:fixed;z-index:10000;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(20,40,70,.16);padding:5px;min-width:150px;font-size:12px}
+.gt-menu div{padding:7px 10px;border-radius:5px;cursor:pointer;color:var(--ink)}
+.gt-menu div:hover{background:#eef4ff;color:#185FA5}
+.gt-suggest{position:fixed;z-index:10001;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(20,40,70,.18);padding:5px;max-height:240px;overflow:auto;font-size:12px}
+.gt-suggest-item{padding:7px 10px;border-radius:5px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.gt-suggest-item:hover,.gt-suggest-item:focus,.gt-suggest-item.on{background:#eef4ff;color:#185FA5}
+.gt-suggest-memory{min-width:300px;max-height:300px}
+.gt-suggest-memory .gt-suggest-item{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.gt-suggest-cnt{flex:none;color:#8a94a6;font-size:11px;font-variant-numeric:tabular-nums}
+/* 类 Excel 筛选面板：搜索框、计数下拉、日期树 */
+.gt-filter-panel{width:300px}
+.gt-ftabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.gt-ftab{border:0;background:transparent;color:var(--muted);padding:6px 8px;cursor:pointer;font-size:12px;border-bottom:2px solid transparent}
+.gt-ftab.active{color:#185FA5;border-bottom-color:#185FA5;font-weight:600}
+.gt-fsearch{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;font-size:12px}
+.gt-fquick{display:flex;gap:6px;margin-bottom:6px}
+.gt-fhint{color:var(--muted);font-size:11px;padding:2px 0 4px}
+.gt-flist label{display:flex;align-items:center;gap:6px}
+.gt-fval{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gt-fcnt{color:#8899aa;font-size:11px;background:#f2f5f9;border-radius:9px;padding:0 6px}
+.gt-fdate{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px}
+.gt-dty{border-bottom:1px solid #f0f3f7;padding:3px 0}
+.gt-dtm{padding-left:14px}
+.gt-dtd{padding-left:14px;display:flex;flex-wrap:wrap;gap:2px 8px}
+.gt-dtd label,.gt-dtm label{padding:2px 0}
+.gt-fdatepick{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.gt-fdatepick label{display:flex;align-items:center;gap:4px}
+.gt-fdatepick input{width:112px;font-size:11px;padding:3px}
+/* 录入记录操作按钮 */
+.gt-op{border:1px solid #cbd5e1;background:#fff;color:#2563eb;border-radius:5px;padding:2px 8px;margin-right:5px;font-size:12px;cursor:pointer}
+.gt-op:hover{background:#eef4ff}
+.gt-op[data-op="del"]{color:#dc2626}
+.gt-op[data-op="del"]:hover{background:#fef2f2}
+/* 合同到期全员提醒（2026-12-08） */
+.contract-banner{display:flex;align-items:center;gap:10px;background:var(--red-soft);border-bottom:1px solid #f2c6c6;color:#8b1f1f;padding:9px 28px;font-size:13px;cursor:pointer}
+.contract-banner:hover{background:#fbe3e3}
+.contract-banner .cb-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:12px}
+.tag.bad{background:var(--red-soft);color:var(--red)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.muted{background:#eef2f6;color:var(--sub)}
+tr.row-expired td{background:#fff6f6}
+/* 出纳发票明细/汇总：筛选后合计栏与手工补录表单 */
+.inv-total-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:6px;font-size:12px;color:var(--sub)}
+.inv-total-label{font-weight:600;color:var(--ink);margin-right:6px}
+.inv-total-item b{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:3px}
+.inv-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 12px;margin:8px 0 10px}
+.inv-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub)}
+.inv-f input{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+
+/* 账户-公司映射自检标记（2026-12-11） */
+.acct-flag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;cursor:help}
+.acct-flag.warn{background:var(--red-soft);color:var(--red);border:1px solid #f0c9c9}
+.acct-flag.hint{background:#f2f4f7;color:var(--sub);border:1px solid var(--line)}
+.acct-flag.ok{background:var(--green-soft);color:var(--green);border:1px solid #bfe3d6}
+.note.warn-note{background:var(--red-soft);border-color:#f0c9c9;color:var(--red);margin-bottom:10px}
+.hint.warn-hint{color:var(--red);font-weight:600}
+
+/* 驾驶舱月度三图（2026-12-11） */
+.panel h4{margin:14px 0 6px;font-size:14px;color:var(--ink);font-weight:600}
+.panel h4:first-of-type{margin-top:6px}
+.panel details summary{cursor:pointer;color:var(--sub);font-size:13px;padding:6px 0}

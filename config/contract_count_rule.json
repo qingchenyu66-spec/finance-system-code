@@ -1,0 +1,40 @@
+{
+  "version": "2026-12-04-contract-count-02",
+  "effective_from": "2026-12-04",
+  "policy": "月度报表-经营情况的合同数量、合同额、合同成本、毛利按「合同所属年份 + 合同收到月份」筛选；AI 明细表额外限定核算类型=框架。用户 2026-12-04 拍板，其他月份同逻辑。",
+  "source_file": "1、合同登记-2026年OK.xlsx",
+  "year_field": "合同所属年份（收到）",
+  "month_field": "合同收到月份",
+  "accounting_type_field": "合同所属核算类型",
+  "sources": [
+    {
+      "sheet": "合同项目明细表",
+      "label": "户外及常规（含线上）",
+      "accounting_type_filter": null
+    },
+    {
+      "sheet": "合同项目明细表 (AI)",
+      "label": "AI",
+      "accounting_type_filter": "框架"
+    }
+  ],
+  "month_parse": {
+    "pattern_primary": "(?:合同)?(\\d{1,2})月(?:已)?回",
+    "pattern_dated": "合同\\s*\\d{4}\\.(\\d{1,2})\\.\\d+\\s*回",
+    "pattern_range": "^\\s*\\d{4}\\.(\\d{1,2})\\.",
+    "note": "只解析「合同收到月份」列中合同收到的月份，不把执行日期（如 10.8执行）误算为收到月份；无收到信息（如合同未回、未执行）的行不计入。"
+  },
+  "excluded_project_status": ["已取消", "已拒绝", "终止"],
+  "ar_ap_unchanged": "应收/应付仍取合同大表原始「未回款」「未付款」列，按执行月份归集，不受本规则影响",
+  "online_summary_supplement": false,
+  "count_split": {
+    "effective_from": "2026-12-04",
+    "party_a_label": "甲方合同数",
+    "party_b_label": "乙方合同数",
+    "party_a_rule": "甲方合同数沿用本规则的合同数量口径：合同所属年份=2026 + 合同收到月份=所选月；AI 另限核算类型=框架。每行合同计 1 笔。",
+    "party_b_rule": "乙方合同数在甲方合同数同一批行中，统计存在乙方供应商合同的行：cost_vendor 非空且不为 -，或 cost_total>0；同一行只计 1 笔。",
+    "party_b_fields": ["cost_vendor", "cost_total"],
+    "note": "用户 2026-12-04 拍板：甲方=客户收入合同，乙方=供应商成本合同。原单一「合同数量」改名为「甲方合同数」，并新增「乙方合同数」；累计行同口径。"
+  },
+  "previous_rule": "2026-12-04 前按「项目完成月份」统计，10 月 55 笔、累计 628（+线上补录 633）已废止，不再用于经营情况"
+}
