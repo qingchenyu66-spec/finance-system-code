@@ -1647,16 +1647,21 @@ class Handler(BaseHTTPRequestHandler):
             mode = (payload.get("mode") or "excel").strip()
             if mode not in ("excel", "api"):
                 return self.send_json({"error": "同步模式仅支持 excel 或 api"}, 400)
-            cmd = [sys.executable, str(ROOT / "scripts" / "sync_dingtalk.py"), mode]
+            # 2026-12-22：与 CRM 一致，先 source 本地凭据再运行，确保钉钉环境变量可用。
+            cred = ROOT / "config" / "sync_env.sh"
+            args = [str(ROOT / "scripts" / "sync_dingtalk.py"), mode]
             apply_api = bool(payload.get("apply")) and mode == "api"
             if mode == "api":
                 period = (payload.get("period") or "").strip()
                 if period:
-                    cmd.append(period)
+                    args.append(period)
                 if apply_api:
-                    cmd.append("--apply")
+                    args.append("--apply")
+            run_args = " ".join('"' + a.replace('"', '') + '"' for a in args)
+            cmd = f'set -a; . "{cred}"; set +a; exec "{sys.executable}" {run_args}'
             try:
-                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, cwd=str(ROOT))
+                proc = subprocess.run(["/bin/bash", "-c", cmd], capture_output=True,
+                                      text=True, timeout=180, cwd=str(ROOT))
             except subprocess.TimeoutExpired:
                 return self.send_json({"error": "同步超时（180秒），请检查数据源"}, 504)
             log_path = STAGING / "dingtalk_sync_log.json"
