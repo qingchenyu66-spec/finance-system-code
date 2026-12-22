@@ -1686,10 +1686,11 @@ class Handler(BaseHTTPRequestHandler):
             cmd = (f'set -a; . "{cred}"; set +a; '
                    f'exec "{sys.executable}" "{script}" >/dev/null 2>&1')
             try:
+                # CRM 全量抓取约需 7-9 分钟，超时放宽到 10 分钟。
                 proc = subprocess.run(["/bin/bash", "-c", cmd], capture_output=True,
-                                      text=True, timeout=180, cwd=str(ROOT))
+                                      text=True, timeout=600, cwd=str(ROOT))
             except subprocess.TimeoutExpired:
-                return self.send_json({"error": "同步超时（180秒），请检查 CRM 网络"}, 504)
+                return self.send_json({"error": "同步超时（600秒），请检查 CRM 网络"}, 504)
             # 读取抓取报告，向前端返回各实体行数/错误摘要（不含凭据）。
             report_path = STAGING / "crm_import_report.json"
             report = {}

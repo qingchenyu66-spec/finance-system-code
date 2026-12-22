@@ -943,7 +943,7 @@ async function runDingtalkSync(mode,apply){
 async function runCrmSync(){
   if(!confirm('确定从 CRM 抓取数据？将更新暂存区（草稿），报表数据会随之刷新；不会回写 CRM。')) return;
   const msg=document.getElementById('crm-sync-msg');
-  if(msg) msg.textContent='正在抓取，可能需要 1–3 分钟…';
+  if(msg) msg.textContent='正在抓取，可能需要 7–10 分钟，请勿关闭页面…';
   const r=await api('/api/crm/sync',{method:'POST',headers:{'Content-Type':'application/json'},
     body:'{}'});
   const summary=r.summary||{};
