@@ -808,7 +808,7 @@ async function renderDingtalk(main){
   const pre=(d.prerequisites||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   const allWarns=[...(q.warnings||[])];
   const warns=allWarns.map(w=>`<li>${esc(w)}</li>`).join('');
-  const canManage=!!(me.permissions&&me.permissions.manage_users);
+  const canSync=!!(me.permissions&&(me.permissions.sync_data||me.permissions.manage_users));
   const signoff=d.diff_signoff||null;
   const items=diff.items||[];
   const diffItems=items.filter(x=>x.type==='差异');
@@ -892,12 +892,19 @@ async function renderDingtalk(main){
           <li>唯一 userId：${q.unique_userid||'—'}</li>
         </ul>${warns?`<div class="note"><b>需人工核对：</b><ul>${warns}</ul></div>`:''}</div>
       </div>
-      ${canManage?`<div class="row" style="margin-top:12px">
+      ${canSync?`<div class="row" style="margin-top:12px">
         <button class="btn primary" onclick="runDingtalkSync('excel')">从签字汇总同步（覆盖正式）</button>
         <button class="btn" onclick="runDingtalkSync('api')">从钉钉 API 同步（生成待确认）</button>
         ${(cmp.period===diff.period&&diff.status==='ok')?`<button class="btn" onclick="runDingtalkSync('api',true)">应用到正式考勤</button>`:''}
       </div>
       <p class="hint">API 取数：应出勤天数、实际出勤天数（钉钉“出勤天数”）、迟到次数/时长、严重迟到、早退、上下班缺卡、旷工、三类加班；事假/病假/年假由钉钉请假接口按 leave_code 自动取数（权限已开通）。「应用到正式考勤」仅对已签认的 ${esc(cmp.period||'期间')} 开放。</p>`:'<p class="muted">当前角色只读，不能触发同步。</p>'}
+    </div>
+    <div class="panel"><h3>CRM 数据抓取</h3>
+      <div class="note blue"><b>只读抓取：</b>从 CRM 拉取销售合同、媒介合同、付款、报销、开票等 10 类实体，写入暂存区（草稿）供报表使用，不回写 CRM。凭据仅在本地读取，不会显示在页面。</div>
+      ${canSync?`<div class="row" style="margin-top:12px">
+        <button class="btn" onclick="runCrmSync()">立即从 CRM 抓取数据</button>
+        <span class="hint" id="crm-sync-msg"></span>
+      </div>`:'<p class="muted">当前角色只读，不能触发抓取。</p>'}
     </div>
     ${diffPanel}
     <div class="panel"><h3>历史月份考勤查询（2026 年）</h3>
@@ -932,6 +939,20 @@ async function runDingtalkSync(mode,apply){
   if(period) dtCurrentPeriod=period;
   dtMonthCache=null;
   render();
+}
+async function runCrmSync(){
+  if(!confirm('确定从 CRM 抓取数据？将更新暂存区（草稿），报表数据会随之刷新；不会回写 CRM。')) return;
+  const msg=document.getElementById('crm-sync-msg');
+  if(msg) msg.textContent='正在抓取，可能需要 1–3 分钟…';
+  const r=await api('/api/crm/sync',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:'{}'});
+  const summary=r.summary||{};
+  const failed=Object.entries(summary).filter(([k,v])=>v&&v.error);
+  const line=Object.entries(summary).map(([k,v])=>`${k}: ${v&&v.error?('失败 '+v.error):((v&&v.rows||0)+' 行')}`).join('；');
+  if(msg) msg.textContent='';
+  alert(r.ok
+    ?('CRM 抓取完成：'+line)
+    :('CRM 抓取失败：'+((r.error)||('部分实体失败：'+failed.map(([k])=>k).join('、')))));
 }
 
 /* ---------- 人员在职台账（离职判断唯一数据源） ---------- */
@@ -1298,14 +1319,15 @@ function createUser(){
 const ALL_TABS = ['overview','forecast','reports','payroll','period','audit','dingtalk','employeeLedger','contractExpiry','approval','contract','ledger','invoice','expense','users','roleperm','entry','myapprovals'];
 const ALL_PERMS = ['confirm_draft','manage_users','reset_password','close_period','view_salary',
                    'approve_close','approve_reopen','approve_rule_change','approve_payroll',
-                   'create_entry','review_entry'];
+                   'create_entry','review_entry','sync_data'];
 const PERM_LABEL = {
   confirm_draft:'核对草稿（确认/退回）',manage_users:'管理用户（新增/改名/启停）',
   reset_password:'重置他人密码',close_period:'发起关账/反关账',
   view_salary:'查看人员工资',approve_close:'批准关账',
   approve_reopen:'批准反关账',approve_rule_change:'批准角色权限变更',
   approve_payroll:'批准正式算薪',
-  create_entry:'录入数据（填表/上传）',review_entry:'核对录入单据'
+  create_entry:'录入数据（填表/上传）',review_entry:'核对录入单据',
+  sync_data:'抓取数据（钉钉/CRM 到暂存区）'
 };
 const REQ_STATUS_CN = {pending_approval:'待批准',approved:'已批准',rejected:'已驳回'};
 function changesCN(changes){

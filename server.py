@@ -1639,8 +1639,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True, "result": result})
 
         if parsed.path == "/api/dingtalk/sync":
-            if not user["permissions"].get("manage_users"):
-                return self.send_json({"error": "仅管理员可触发钉钉同步"}, 403)
+            # 2026-12-22：抓数权限独立为 sync_data（管理员 manage_users 仍兼容）。
+            # 会计可在钉钉页自行抓取考勤，无需放开"管理用户"这类高权限。
+            if not (user["permissions"].get("sync_data") or user["permissions"].get("manage_users")):
+                return self.send_json({"error": "当前角色无抓数权限，请联系管理员开通"}, 403)
             import subprocess
             mode = (payload.get("mode") or "excel").strip()
             if mode not in ("excel", "api"):
@@ -1667,6 +1669,47 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": proc.returncode == 0, "mode": mode,
                                    "result": result,
                                    "stderr": proc.stderr[-500:] if proc.returncode else ""},
+                                  200 if proc.returncode == 0 else 500)
+
+        if parsed.path == "/api/crm/sync":
+            # 2026-12-22 新增：从 CRM 抓取 10 类实体到 data/staging（草稿区）。
+            # 与钉钉同步同一权限位 sync_data；凭据仅从本地 config/sync_env.sh 读取，
+            # 通过子进程环境变量传递，不写入代码、不返回前端。
+            if not (user["permissions"].get("sync_data") or user["permissions"].get("manage_users")):
+                return self.send_json({"error": "当前角色无抓数权限，请联系管理员开通"}, 403)
+            import subprocess
+            cred = ROOT / "config" / "sync_env.sh"
+            script = ROOT / "scripts" / "import_crm.py"
+            if not cred.exists():
+                return self.send_json({"error": "CRM 凭据未配置（config/sync_env.sh 缺失）"}, 500)
+            # source 凭据后运行脚本；shell 中不回显任何环境变量值。
+            cmd = (f'set -a; . "{cred}"; set +a; '
+                   f'exec "{sys.executable}" "{script}" >/dev/null 2>&1')
+            try:
+                proc = subprocess.run(["/bin/bash", "-c", cmd], capture_output=True,
+                                      text=True, timeout=180, cwd=str(ROOT))
+            except subprocess.TimeoutExpired:
+                return self.send_json({"error": "同步超时（180秒），请检查 CRM 网络"}, 504)
+            # 读取抓取报告，向前端返回各实体行数/错误摘要（不含凭据）。
+            report_path = STAGING / "crm_import_report.json"
+            report = {}
+            if report_path.exists():
+                try:
+                    report = json.loads(report_path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    report = {}
+            entities = report.get("entities", {})
+            summary = {k: ({"rows": v.get("rows", 0), "error": v.get("error")}
+                           if isinstance(v, dict) else {"error": "结果异常"})
+                       for k, v in entities.items()}
+            add_audit(state, "crm_sync", username,
+                      f"CRM 抓数 {len(summary)} 类实体，"
+                      f"成功 {sum(1 for v in summary.values() if not v.get('error'))}，"
+                      f"失败 {sum(1 for v in summary.values() if v.get('error'))}")
+            save_state(state)
+            return self.send_json({"ok": proc.returncode == 0, "summary": summary,
+                                   "sync_started_at": report.get("sync_started_at"),
+                                   "sync_finished_at": report.get("sync_finished_at")},
                                   200 if proc.returncode == 0 else 500)
 
         if parsed.path == "/api/logout":
