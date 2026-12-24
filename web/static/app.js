@@ -1,6 +1,6 @@
 /* 财务经营系统前端：账号登录 + 按角色权限渲染 + 驾驶舱 + 成本预估 + 月度报表 */
 let me = null, currentTab = null;
-let reportState = {meta:null, name:null, period:null};
+let reportState = {meta:null, name:null, period:null, view:'auto'};
 const TYPE_LABEL = {sales_contract:'销售合同',media_contract:'媒介合同',media_payment:'媒介付款',expense:'个人报销',invoice:'开票'};
 /* 草稿表格列名：英文字段名 → 中文。展示层统一用汉字，底层 key 不变。 */
 const COL_LABEL = {
@@ -1191,7 +1191,7 @@ function changeReportPeriod(v){ reportState.period=v; render(); }
 async function downloadReport(){
   if(!reportState.name || !reportState.period) return;
   const token = sessionStorage.getItem('finance_token');
-  const res = await fetch(`/api/reports/${reportState.name}/export?period=${encodeURIComponent(reportState.period)}`,
+  const res = await fetch(`/api/reports/${reportState.name}/export?period=${encodeURIComponent(reportState.period)}&view=${encodeURIComponent(reportState.view||'auto')}`,
     {headers:{'Authorization':'Bearer '+token}});
   if(!res.ok){
     let msg = '导出失败';
@@ -1205,6 +1205,61 @@ async function downloadReport(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
+function setReportView(v){ reportState.view=v; render(); }
+async function proposalAction(action, extra){
+  const payload = Object.assign({period:reportState.period, kind:reportState.name}, extra||{});
+  const r = await api('/api/report-proposals/'+action, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+  if(r.error){ alert(r.error); return; }
+  if(action==='confirm') alert('已确认，形成该期间最终结果。');
+  else if(action==='reject') alert('已退回，请修正后重新生成系统试算。');
+  else if(action==='generate') alert('系统试算已按最新 CRM + 钉钉数据重新生成。');
+  else if(action==='override') alert('人工兜底值已保存并应用。');
+  reportState.meta = null;
+  render();
+}
+function confirmProposal(){ proposalAction('confirm', {note:'会计核对后确认'}); }
+function rejectProposal(){
+  const note = prompt('退回原因（将记入审计日志）：','数据需人工核对');
+  if(note===null) return;
+  proposalAction('reject', {note});
+}
+function generateProposal(force){ proposalAction('generate', {force:!!force}); }
+function saveProposalOverride(){
+  const rowId=(document.getElementById('ovRow')||{}).value||'';
+  const col=(document.getElementById('ovCol')||{}).value||'';
+  const val=(document.getElementById('ovVal')||{}).value||'';
+  if(!rowId.trim()||!col||!val.trim()){ alert('请填写行主键、列名与值'); return; }
+  proposalAction('override', {row_id:rowId.trim(), fields:{[col]:val.trim()}});
+}
+function proposalPanel(d, meta){
+  if(!d.is_converted_period || d.period < (meta.cutover||'2026-10')) return '';
+  const st = d.proposal_status || 'none';
+  const badge = st==='confirmed' ? '<span class="tag confirmed">已确认·最终结果</span>'
+              : st==='rejected' ? '<span class="tag rejected">会计已退回</span>'
+              : st==='generated' ? '<span class="tag warn">待会计确认</span>'
+              : '<span class="tag">未生成系统试算</span>';
+  const views = [['auto','自动（推荐）'],['proposal','系统试算'],['final','最终结果'],['legacy','线下签字表']]
+    .map(([k,label])=>`<button class="btn ghost ${(reportState.view||'auto')===k?'primary':''}" onclick="setReportView('${k}')">${label}</button>`).join(' ');
+  const can = !!meta.can_confirm_proposal;
+  const actions = can ? `
+      <div class="row" style="margin-top:8px">
+        <button class="btn primary" onclick="confirmProposal()" ${st==='confirmed'?'disabled':''}>确认形成最终结果</button>
+        <button class="btn ghost" onclick="rejectProposal()" ${st==='confirmed'?'disabled':''}>退回修正</button>
+        <button class="btn ghost" onclick="generateProposal(true)">按最新数据重新生成</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span class="muted">人工兜底（行主键取表首列；列名从下表表头选）：</span>
+        <input id="ovRow" placeholder="行主键（如 CRM项目ID / 业务线|销售 / 姓名）" style="width:260px">
+        <select id="ovCol">${(d.columns||[]).map(c=>`<option value="${ae(c)}">${esc(colLabel(c))}</option>`).join('')}</select>
+        <input id="ovVal" placeholder="填写值" style="width:140px">
+        <button class="btn ghost" onclick="saveProposalOverride()">保存覆盖</button>
+      </div>` : '<div class="muted" style="margin-top:8px">仅会计 / 管理员可确认、退回或填写人工兜底值。</div>';
+  return `<div class="panel"><h3>口径与确认 · ${esc(d.period)} ${badge}</h3>
+      <div class="note blue">2026-10-01 起本项目经营 / 提成试算 / 工资表由 CRM + 钉钉自动生成；系统生成后须经会计确认才形成最终结果。当前显示：<b>${esc(d.proposal_label || (d.view==='legacy'?'线下签字表':'系统试算'))}</b></div>
+      <div class="row">${views}</div>
+      ${actions}
+    </div>`;
+}
 async function renderReports(main){
   if(!reportState.meta) reportState.meta = await api('/api/reports');
   const meta = reportState.meta;
@@ -1216,7 +1271,7 @@ async function renderReports(main){
   if(!reportState.name || !available.some(r=>r.name===reportState.name)) reportState.name = available[0].name;
   if(!reportState.period) reportState.period = meta.default_period;
   const [d, trendData, recData] = await Promise.all([
-    api(`/api/reports/${reportState.name}?period=${encodeURIComponent(reportState.period)}&limit=100`),
+    api(`/api/reports/${reportState.name}?period=${encodeURIComponent(reportState.period)}&view=${encodeURIComponent(reportState.view||'auto')}&limit=100`),
     api('/api/dashboard/trend'), api('/api/dashboard/receivables')]);
   const trendRows = trendData.items||[];
   const yInc = trendRows.reduce((x,r)=>x+r.income,0), yExp = trendRows.reduce((x,r)=>x+r.expense,0);
@@ -1225,7 +1280,8 @@ async function renderReports(main){
   // 2026-12-08：应收/应付不再按执行月份拆分，直接取原合同表两列余额
   const rRaw = recData.raw || {ar:0, ap:0, ar_count:0, ap_count:0};
   const pills = available.map(r=>`<button class="report-pill ${r.name===reportState.name?'active':''}" onclick="switchReport('${r.name}')">${esc(r.title)}</button>`).join('');
-  const periods = (meta.periods||[]).map(p=>`<option value="${p}" ${p===reportState.period?'selected':''}>${p}</option>`).join('');
+  const propSet = new Set(meta.proposal_periods||[]);
+  const periods = (meta.periods||[]).map(p=>`<option value="${p}" ${p===reportState.period?'selected':''}>${p}${propSet.has(p)?'（系统试算）':''}</option>`).join('');
   const head = d.columns.map(c=>`<th>${esc(colLabel(c))}</th>`).join('');
   const body = d.rows.map(row=>`<tr${rowClassFor(row)}>${row.map((v,i)=>`<td title="${ae(v)}">${reportCell(v, d.columns[i])}</td>`).join('')}</tr>`).join('');
   const warnings = (d.warnings||[]).map(w=>`<li>${esc(w)}</li>`).join('');
@@ -1246,6 +1302,7 @@ async function renderReports(main){
         <span class="muted">导出文件带 UTF-8 BOM，Excel 直接打开不乱码；导出行为写入审计日志。</span>
       </div>
     </div>
+    ${proposalPanel(d, meta)}
     <div class="panel"><h3>${esc(d.title)} · ${esc(d.period)}（预览 ${d.display_count} / ${d.total.toLocaleString()} 行）</h3>
       <div class="note blue"><b>数据来源：</b>${esc(d.source)}　<b>口径：</b>${esc(d.note)}</div>
       ${warnings?`<div class="note"><b>口径提示：</b><ul>${warnings}</ul></div>`:''}

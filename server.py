@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
-from engine import dashboard_engine, report_engine, entry_engine, posting_engine, employee_filter, ledger_engine, attendance_override, data_range, cashier_engine, contract_expiry_engine, invoice_report_engine, invoice_manual_engine
+from engine import dashboard_engine, report_engine, report_proposal_engine, entry_engine, posting_engine, employee_filter, ledger_engine, attendance_override, data_range, cashier_engine, contract_expiry_engine, invoice_report_engine, invoice_manual_engine
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
@@ -86,6 +86,14 @@ def save_users(data: dict) -> None:
 
 def load_roles() -> dict:
     return json.loads(ROLES_FILE.read_text(encoding="utf-8"))["roles"]
+
+
+def can_confirm_report_proposal(user: dict) -> bool:
+    """config/roles.json 为本地忽略文件；新权限位缺失时按角色给默认兜底，保证全新拉取可用。"""
+    perms = user.get("permissions") or {}
+    if "confirm_report_proposal" in perms:
+        return bool(perms["confirm_report_proposal"])
+    return user.get("role") in ("accountant", "admin")
 
 
 def hash_password(password: str, salt: str) -> str:
@@ -1293,11 +1301,36 @@ class Handler(BaseHTTPRequestHandler):
                     "name": k, "title": v["title"], "source": v["source"],
                     "period_basis": v["period_basis"], "note": v["note"],
                     "allowed": k != "salary" or bool(user["permissions"].get("view_salary")),
+                    "converted": k in report_engine.CONVERTED_REPORTS,
                 } for k, v in report_engine.REPORTS.items()],
                 "periods": periods,
                 "payroll_periods": payroll,
+                "proposal_periods": report_engine.proposal_periods(),
+                "cutover": report_engine.PROPOSAL_CUTOVER,
+                "can_confirm_proposal": can_confirm_report_proposal(user),
                 "default_period": payroll[-1] if payroll else (periods[-1] if periods else "2026-10"),
             })
+        if path == "/api/report-proposals":
+            period = (qs.get("period") or [report_engine.PROPOSAL_CUTOVER])[0]
+            doc = report_proposal_engine.get(period)
+            if not doc:
+                return self.send_json({"period": period, "reports": {}, "summary": report_proposal_engine.status_summary()})
+            reports = {}
+            for kind, rec in (doc.get("reports") or {}).items():
+                if kind == "salary" and not user["permissions"].get("view_salary"):
+                    continue
+                reports[kind] = {
+                    "status": rec.get("status"), "columns": rec.get("columns"),
+                    "rows": rec.get("rows"), "warnings": rec.get("warnings"),
+                    "generated_at": rec.get("generated_at"),
+                    "confirmed_by": rec.get("confirmed_by"), "confirmed_at": rec.get("confirmed_at"),
+                    "reject_reason": rec.get("reject_reason"),
+                    "overrides_applied": rec.get("overrides_applied"),
+                    "history": rec.get("history") or [],
+                }
+            return self.send_json({"period": period, "rules_version": doc.get("rules_version"),
+                                   "source_snapshot": doc.get("source_snapshot"),
+                                   "reports": reports, "summary": report_proposal_engine.status_summary()})
         if path.startswith("/api/reports/"):
             rest = path[len("/api/reports/"):]
             export = rest.endswith("/export")
@@ -1309,9 +1342,10 @@ class Handler(BaseHTTPRequestHandler):
             if name == "salary" and not user["permissions"].get("view_salary"):
                 return self.send_json({"error": "当前角色无权查看工资表"}, 403)
             period = (qs.get("period") or ["2026-10"])[0]
-            data = report_engine.build(name, period)
+            view = (qs.get("view") or ["auto"])[0]
+            data = report_engine.build(name, period, view)
             if export:
-                add_audit(state, "report_export", user["username"], f"{name}/{period}")
+                add_audit(state, "report_export", user["username"], f"{name}/{period}/{data.get('view')}")
                 save_state(state)
                 return self.send_csv(data)
             try:
@@ -1424,6 +1458,51 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"error": "未登录或会话已过期"}, 401)
         username = user["username"]
         state = load_state()
+
+        # ---------- P0 改口径：系统试算单生成 / 人工兜底 / 会计确认 ----------
+        if parsed.path.startswith("/api/report-proposals/"):
+            action = parsed.path.rsplit("/", 1)[-1]
+            period = str(payload.get("period") or "").strip()
+            kind = str(payload.get("kind") or "").strip()
+            note = str(payload.get("note") or "").strip()
+            if action == "generate":
+                if not can_confirm_report_proposal(user) and not user["permissions"].get("sync_data"):
+                    return self.send_json({"error": "当前角色无试算单生成权限"}, 403)
+                try:
+                    doc = report_proposal_engine.generate(
+                        period, [kind] if kind else None,
+                        force=bool(payload.get("force")))
+                except ValueError as ex:
+                    return self.send_json({"error": str(ex)}, 400)
+                add_audit(state, "report_proposal_generate", username,
+                          f"{period} {kind or '全部'} 生成系统试算")
+                save_state(state)
+                return self.send_json({"ok": True, "period": period,
+                                       "statuses": {k: v["status"] for k, v in doc["reports"].items()}})
+            if not can_confirm_report_proposal(user):
+                return self.send_json({"error": "仅会计或管理员可确认/退回系统试算单"}, 403)
+            try:
+                if action == "confirm":
+                    rec = report_proposal_engine.confirm(period, kind, username, note)
+                    add_audit(state, "report_proposal_confirm", username, f"{period}/{kind} {note}")
+                elif action == "reject":
+                    rec = report_proposal_engine.reject(period, kind, username, note)
+                    add_audit(state, "report_proposal_reject", username, f"{period}/{kind} {note}")
+                elif action == "override":
+                    row_id = str(payload.get("row_id") or "").strip()
+                    fields = dict(payload.get("fields") or {})
+                    report_proposal_engine.set_override(period, kind, row_id, fields, username)
+                    rec = report_proposal_engine.get(period)["reports"][kind]
+                    add_audit(state, "report_proposal_override", username,
+                              f"{period}/{kind}/{row_id} " + "、".join(f"{k}={v}" for k, v in fields.items()))
+                else:
+                    return self.send_json({"error": "未知操作"}, 404)
+            except ValueError as ex:
+                return self.send_json({"error": str(ex)}, 400)
+            save_state(state)
+            return self.send_json({"ok": True, "status": rec.get("status"),
+                                   "confirmed_by": rec.get("confirmed_by"),
+                                   "confirmed_at": rec.get("confirmed_at")})
 
         # ---------- 发票手工补录 / 修改 / 删除 ----------
         if parsed.path == "/api/invoice-manual/save":

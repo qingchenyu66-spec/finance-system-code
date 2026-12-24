@@ -12,6 +12,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from engine import report_proposal_engine as proposal_engine
 from engine.attendance_engine import calculate as calc_attendance
 from engine.attendance_override import apply as apply_attendance_override
 from engine.commission_engine import outdoor_commission
@@ -23,6 +24,15 @@ from engine.salary_engine import daily_wage, recalculate as recalc_salary
 ROOT = Path(__file__).resolve().parent.parent
 STAGING = ROOT / "data" / "staging"
 RULES = load_rules()
+
+# P0 改口径：2026-10-01 起三张报表由 CRM + 钉钉自动生成，经会计确认后作为最终结果
+PROPOSAL_CUTOVER = proposal_engine.CUTOVER
+CONVERTED_REPORTS = ("project", "commission", "salary")
+PROPOSAL_SOURCE = {
+    "project": "系统生成（CRM 销售合同/媒体合同/媒体付款/费用/回款计划/回款记录 + 项目主数据）",
+    "commission": "系统生成（CRM 项目经营 × config/rules.json 提成规则 + 签字表并行对照）",
+    "salary": "系统生成（钉钉考勤 + 薪资基准 + CRM 提成试算 + 签字表并行对照）",
+}
 
 REPORTS = {
     "financial": {
@@ -117,7 +127,13 @@ def available_periods() -> list[str]:
             p = _source_month(r.get("source_ref") or "", r)
             if p:
                 months.add(p)
+    for item in proposal_engine.status_summary():
+        months.add(item["period"])
     return sorted(months)
+
+
+def proposal_periods() -> list[str]:
+    return [i["period"] for i in proposal_engine.status_summary()]
 
 
 def payroll_periods() -> list[str]:
@@ -511,14 +527,62 @@ BUILDERS = {
 }
 
 
-def build(name: str, period: str) -> dict:
+def _proposal_view(name: str, period: str, view: str) -> dict | None:
+    """返回系统试算单（或已确认最终结果）；无可用试算单时返回 None 回落到线下源。"""
+    if name not in CONVERTED_REPORTS or period < PROPOSAL_CUTOVER or view == "legacy":
+        return None
+    prop = proposal_engine.get(period)
+    rec = (prop.get("reports") or {}).get(name)
+    if not rec or not rec.get("rows"):
+        return None
+    status = rec.get("status") or "generated"
+    legacy_rows = BUILDERS[name](period).get("rows") or []
+    if view == "proposal":
+        use = True
+    elif view == "final":
+        use = status == "confirmed"
+    else:  # auto：已确认→最终结果；未确认且线下无数据→先给试算，避免 11/12 月空白
+        use = status == "confirmed" or not legacy_rows
+    if not use:
+        return None
+    meta = REPORTS[name]
+    warnings = list(rec.get("warnings") or [])
+    if status == "confirmed":
+        note = (f"会计 {rec.get('confirmed_by')} 于 {rec.get('confirmed_at')} 确认的最终结果；"
+                "由 CRM + 钉钉按 config/rules.json 规则生成，覆盖值已应用")
+        label = "最终结果（会计已确认）"
+    else:
+        note = "系统按 CRM + 钉钉自动生成的试算单，尚未经会计确认，不得直接作为正式发薪/结算依据"
+        label = "系统试算（待会计确认）"
+        warnings.insert(0, f"本表为{label}，请会计核对「待补字段」与并行差额后确认")
+    return {
+        "name": name, "title": meta["title"], "period": period,
+        "columns": rec["columns"], "rows": [list(r) for r in rec["rows"]],
+        "total": len(rec["rows"]), "warnings": warnings,
+        "source": PROPOSAL_SOURCE[name], "note": note,
+        "view": "final" if status == "confirmed" else "proposal",
+        "proposal_status": status, "proposal_label": label,
+        "proposal_generated_at": rec.get("generated_at"),
+        "confirmed_by": rec.get("confirmed_by"), "confirmed_at": rec.get("confirmed_at"),
+        "overrides_applied": rec.get("overrides_applied"),
+        "is_converted_period": True,
+    }
+
+
+def build(name: str, period: str, view: str = "auto") -> dict:
     """返回完整报表数据；rows 为二维表，首行不是表头（表头在 columns）。"""
     if name not in REPORTS:
         raise KeyError(f"未知报表：{name}")
     if not re.match(r"^\d{4}-\d{2}$", period or ""):
         return _empty(name, period or "", "期间格式应为 YYYY-MM，例如 2026-10")
     meta = REPORTS[name]
+    prop = _proposal_view(name, period, view)
+    if prop is not None:
+        return prop
     result = BUILDERS[name](period)
     result.update({"name": name, "title": meta["title"], "period": period,
-                   "source": meta["source"], "note": meta["note"]})
+                   "source": meta["source"], "note": meta["note"],
+                   "view": "legacy", "is_converted_period": period >= PROPOSAL_CUTOVER and name in CONVERTED_REPORTS})
+    if name in CONVERTED_REPORTS and period >= PROPOSAL_CUTOVER and view == "final":
+        result["warnings"].append("该期间最终结果尚未由会计确认，当前显示线下源数据")
     return result
