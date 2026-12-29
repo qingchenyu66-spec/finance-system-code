@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STATUS_FILE = ROOT / "config" / "employee_status.json"
 LEDGER_FILE = ROOT / "config" / "employee_ledger.json"
+SHARED_ALIAS_FILE = ROOT / "config" / "name_aliases.json"
 NAME_MARKERS = ("离职",)
 
 
@@ -39,7 +40,9 @@ def _ledger_index() -> dict:
     """按规范姓名索引台账记录。"""
     led = _ledger()
     aliases = {normalize_name(k): normalize_name(v)
-               for k, v in (led.get("name_aliases") or {}).items()}
+               for k, v in _shared_aliases().items()}
+    aliases.update({normalize_name(k): normalize_name(v)
+                    for k, v in (led.get("name_aliases") or {}).items()})
     idx: dict[str, dict] = {}
     for rec in led.get("records") or []:
         nm = normalize_name(rec.get("name"))
@@ -67,10 +70,21 @@ def _config() -> dict:
         return {"excluded_names": []}
 
 
+def _shared_aliases() -> dict:
+    """读取随代码分发的跨源姓名别名（本地员工状态配置可覆盖）。"""
+    try:
+        return json.loads(SHARED_ALIAS_FILE.read_text(encoding="utf-8")).get("aliases") or {}
+    except (OSError, ValueError):
+        return {}
+
+
 def canonical_name(v) -> str:
     cfg = _config()
-    aliases = {normalize_name(k): normalize_name(v)
-               for k, v in (cfg.get("name_aliases") or {}).items()}
+    aliases = {}
+    for k, val in _shared_aliases().items():
+        aliases[normalize_name(k)] = normalize_name(val)
+    for k, val in (cfg.get("name_aliases") or {}).items():
+        aliases[normalize_name(k)] = normalize_name(val)
     name = normalize_name(v)
     return aliases.get(name, name)
 
