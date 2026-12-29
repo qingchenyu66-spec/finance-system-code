@@ -2624,4 +2624,36 @@ async function postPending(){
   alert(r.ok?`补跑完成，本次过账 ${r.result?.posted_count||0} 笔`:(r.error||'过账失败')); render();
 }
 
+/* 全系统通用：所有表格的「姓名」列统一不换行、显示全名（含离职标注）。
+   用 MutationObserver 监听主区域 DOM 变化，静态表、动态表、报表预览、工资表、数据录入网格一并覆盖。 */
+function applyNameColStyle(){
+  document.querySelectorAll('#main table').forEach(tbl=>{
+    const nameTh=Array.from(tbl.querySelectorAll('thead th'))
+      .find(th=>(th.textContent||'').trim()==='姓名');
+    if(!nameTh) return;
+    const key=nameTh.getAttribute('data-k');
+    if(key){
+      // 数据录入网格：分组表头 + 行号列会让 cellIndex 错位，用 data-k 精确定位整列
+      tbl.querySelectorAll('[data-k="'+key+'"]').forEach(el=>{
+        if(!el.classList.contains('name-col')) el.classList.add('name-col');
+      });
+    }else{
+      const idx=nameTh.cellIndex;
+      tbl.querySelectorAll('tr').forEach(tr=>{
+        const cell=tr.cells[idx];
+        if(cell && !cell.classList.contains('name-col')) cell.classList.add('name-col');
+      });
+    }
+  });
+}
+function watchNameColumns(){
+  const main=document.getElementById('main');
+  if(!main || main._nameColWatched) return;
+  main._nameColWatched=true;
+  const obs=new MutationObserver(()=>applyNameColStyle());
+  obs.observe(main,{childList:true,subtree:true});
+  applyNameColStyle();
+}
+
+watchNameColumns();
 init().catch(e=>{document.body.innerHTML='<div style="padding:40px">加载失败：'+esc(e.message)+'</div>';});

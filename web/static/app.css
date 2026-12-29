@@ -39,7 +39,10 @@ select,input{padding:7px 10px;border:1px solid var(--line);border-radius:8px;bac
 /* 纯展示报表：内容放不下时让长文本换行，别把整张表撑到需要横向拖动（2026-12-11） */
 .table-wrap table td{white-space:normal;line-height:1.45}
 .table-wrap table td[nowrap],.table-wrap table td.num{white-space:nowrap}
-/* 钉钉月度明细：姓名列显示全名，部门列 8 汉字宽，部门与应出勤天数间隔 1 汉字（2026-12-29） */
+/* 全系统通用：所有表格「姓名」列不换行、显示全名（含离职标注），由 applyNameColStyle 自动打标 */
+.table-wrap table th.name-col,.table-wrap table td.name-col,
+.gt-table th.name-col,.gt-table td.name-col{white-space:nowrap;min-width:4em}
+/* 钉钉月度明细：部门列 8 汉字宽，部门与应出勤天数间隔 1 汉字（2026-12-29） */
 .dt-month-table th:nth-child(1),.dt-month-table td:nth-child(1){min-width:4em;white-space:nowrap}
 .dt-month-table th:nth-child(2),.dt-month-table td:nth-child(2){min-width:8em;width:8em;max-width:8em;padding-right:0;white-space:normal}
 .dt-month-table th:nth-child(3),.dt-month-table td:nth-child(3){padding-left:1em}
