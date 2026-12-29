@@ -969,9 +969,10 @@ async function renderEmployeeLedger(main){
   const dr=d.draft||{};
   const draftRecs=dr.records||[];
   const hasDraft=dr.status==='pending_confirm'&&draftRecs.length>0;
-  const draftRows=draftRecs.map((x,i)=>`<tr>
-    <td><input type="checkbox" id="draft-${i}" checked></td>
-    <td>${esc(x.name||'—')}</td><td>${esc(x.user_id||'—')}</td>
+  const allExist=hasDraft&&draftRecs.every(x=>x.already_in_ledger);
+  const draftRows=draftRecs.map((x,i)=>`<tr${x.already_in_ledger?' style="opacity:.55"':''}>
+    <td><input type="checkbox" id="draft-${i}" ${x.already_in_ledger?'disabled':''} ${x.already_in_ledger?'':'checked'}></td>
+    <td>${esc(x.name||'—')}${x.already_in_ledger?' <span class="tag">已在台账</span>':''}</td><td>${esc(x.user_id||'—')}</td>
     <td>${esc(x.status_cn||'—')}</td><td>${esc(x.last_work_month||'—')}</td>
     <td>${esc(x.main_dept_name||'—')}</td></tr>`).join('');
   main.innerHTML=`
@@ -988,10 +989,11 @@ async function renderEmployeeLedger(main){
     <div class="panel"><h3>钉钉自动抓取 · 待确认</h3>
       <div class="note">由「离职同步器」从钉钉智能人事抓取的结果先进入这里，财务核对后再写入台账。状态：${esc(dr.status||'无草稿')}${dr.generated_at?' · 抓取于 '+esc(dr.generated_at):''}</div>
       ${dr.note?`<div class="note muted">${esc(dr.note)}</div>`:''}
-      ${hasDraft?`<div class="table-wrap"><table><thead><tr><th>选</th><th>姓名</th><th>钉钉用户ID</th><th>状态</th><th>最后工作日</th><th>离职前部门</th></tr></thead>
+      ${hasDraft?`${allExist?`<div class="note ok">草稿中 ${draftRecs.length} 人已全部存在于台账，无需重复写入；可点「驳回草稿」清理此待确认项。</div>`:''}
+        <div class="table-wrap"><table><thead><tr><th>选</th><th>姓名</th><th>钉钉用户ID</th><th>状态</th><th>最后工作日</th><th>离职前部门</th></tr></thead>
         <tbody>${draftRows}</tbody></table></div>
         <div class="row" style="margin-top:10px">
-          ${canReview?`<button class="btn primary" onclick="confirmLedgerDraft()">确认选中项写入台账</button>
+          ${canReview?`${allExist?'':`<button class="btn primary" onclick="confirmLedgerDraft()">确认选中项写入台账</button>`}
           <button class="btn" onclick="dismissLedgerDraft()">驳回草稿</button>`:'<span class="muted">当前角色无核对权限</span>'}
         </div>`
       :`<div class="muted">暂无待确认草稿。需在钉钉后台开通「智能人事」并为应用申请「智能人事个人信息读权限」，然后由管理员运行离职同步器。</div>`}
@@ -1035,8 +1037,8 @@ async function deleteLedgerRecord(name){
 async function confirmLedgerDraft(){
   const indices=[];
   const cnt=(window._ledgerDraftCount||[]).length;
-  for(let i=0;i<cnt;i++){ const el=document.getElementById('draft-'+i); if(el&&el.checked) indices.push(i); }
-  if(!indices.length){ alert('请至少勾选一条'); return; }
+  for(let i=0;i<cnt;i++){ const el=document.getElementById('draft-'+i); if(el&&el.checked&&!el.disabled) indices.push(i); }
+  if(!indices.length){ alert('所选人员均已在台账，无需重复写入'); return; }
   const r=await api('/api/ledger/confirm',{method:'POST',body:JSON.stringify({indices})});
   if(r.error){ alert(r.error); return; }
   alert('已写入台账：'+(r.added||[]).join('、'));

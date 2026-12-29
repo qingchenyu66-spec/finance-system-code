@@ -47,9 +47,12 @@ def _next_version(cur: str) -> str:
 
 
 def get_ledger() -> dict:
-    """返回台账 + 草稿摘要，供前端展示。"""
+    """返回台账 + 草稿摘要，供前端展示。草稿逐条标记是否已在台账，避免重复写入。"""
     ledger = _load_ledger()
     draft = load_draft()
+    existing = {(r.get("name") or "").strip() for r in ledger.get("records") or []}
+    draft_recs = [dict(r, already_in_ledger=(r.get("name") or "").strip() in existing)
+                  for r in (draft.get("records") or [])]
     return {
         "version": ledger.get("version", ""),
         "policy": ledger.get("policy", ""),
@@ -62,7 +65,7 @@ def get_ledger() -> dict:
             "returned_count": draft.get("returned_count", 0),
             "note": draft.get("note", ""),
             "policy": draft.get("policy", ""),
-            "records": draft.get("records") or [],
+            "records": draft_recs,
         },
     }
 
@@ -82,13 +85,18 @@ def confirm_draft(indices: list[int], operator: str) -> dict:
         return {"ok": False, "error": "没有待确认的钉钉草稿，请先运行离职同步器"}
     ledger = _load_ledger()
     existing = {(r.get("name") or "").strip() for r in ledger.get("records") or []}
+    existing_before = set(existing)
     added = []
+    already_exists = []
     for i in indices:
         if i < 0 or i >= len(recs):
             continue
         src = recs[i]
         name = (src.get("name") or "").strip()
-        if not name or name in existing:
+        if not name:
+            continue
+        if name in existing:
+            already_exists.append(name)
             continue
         ledger.setdefault("records", []).append({
             "name": name,
@@ -101,7 +109,10 @@ def confirm_draft(indices: list[int], operator: str) -> dict:
         existing.add(name)
         added.append(name)
     if not added:
-        return {"ok": False, "error": "所选条目无效或姓名已存在于台账"}
+        if already_exists:
+            return {"ok": False, "error": f"这 {len(already_exists)} 人已在台账，无需重复写入：{'、'.join(already_exists)}",
+                    "already_exists": already_exists}
+        return {"ok": False, "error": "所选条目无效，请重新勾选"}
     _save_ledger(ledger)
     # 草稿标记为部分已确认，避免重复写入
     draft["status"] = "partially_confirmed"
