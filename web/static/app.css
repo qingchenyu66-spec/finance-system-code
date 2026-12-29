@@ -39,6 +39,8 @@ select,input{padding:7px 10px;border:1px solid var(--line);border-radius:8px;bac
 /* 纯展示报表：内容放不下时让长文本换行，别把整张表撑到需要横向拖动（2026-12-11） */
 .table-wrap table td{white-space:normal;line-height:1.45}
 .table-wrap table td[nowrap],.table-wrap table td.num{white-space:nowrap}
+/* 钉钉月度明细：部门列拓宽至约 3 倍，避免部门名逐字换行（2026-12-29） */
+.dt-month-table th:nth-child(2),.dt-month-table td:nth-child(2){min-width:240px;width:240px}
 table{border-collapse:collapse;width:100%;font-size:12px;min-width:700px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 th{background:#eef3fb;position:sticky;top:0;z-index:1}

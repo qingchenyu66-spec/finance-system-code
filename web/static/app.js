@@ -1447,7 +1447,7 @@ async function loadDingtalkMonths(){
   return dtMonthCache.months||[];
 }
 function renderDtMonthTable(period, rows){
-  const fields=['name','dept','emp_no','attendance_days','person_required_days','actual_days','late_times','late_minutes',
+  const fields=['name','dept','attendance_days','person_required_days','actual_days','late_times','late_minutes',
     'severe_late_times','early_leave_times','missing_morning','missing_evening','absent_days',
     'personal_leave','sick_leave','annual_leave','bereavement_leave','overtime_workday','overtime_weekend','overtime_holiday'];
   const head=fields.map(f=>`<th>${esc(dtFieldCN(f))}</th>`).join('')+'<th>在职状态</th><th>特殊口径</th>';
@@ -1458,7 +1458,7 @@ function renderDtMonthTable(period, rows){
       return `<td>${esc(v)}${f==='name'&&r._employee_status==='last_month'?'（离职当月）':''}</td>`;
     }).join('')}<td>${r._employee_mark||'在职'}</td><td>${esc(r._override_tag||(r._pending_confirm?'待会计确认':'—'))}</td></tr>`;
   }).join('');
-  return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead>
+  return `<div class="table-wrap"><table class="dt-month-table"><thead><tr>${head}</tr></thead>
     <tbody>${body||'<tr><td colspan="'+(fields.length+2)+'">暂无</td></tr>'}</tbody></table></div>`;
 }
 async function showDingtalkMonth(period){
