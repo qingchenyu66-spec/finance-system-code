@@ -1296,7 +1296,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/payroll":
             if not user["permissions"].get("view_salary"):
                 return self.send_json({"error": "当前角色无权查看人员工资"}, 403)
-            period = (qs.get("period") or ["2026-10"])[0]
+            period = (qs.get("period") or [""])[0].strip()
+            if not period:
+                periods = report_engine.payroll_periods()
+                period = periods[-1] if periods else "2026-10"
             return self.send_json(report_engine.payroll_detail(period))
         if path == "/api/reports":
             periods = report_engine.available_periods()

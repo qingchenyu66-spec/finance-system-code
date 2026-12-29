@@ -137,14 +137,8 @@ def proposal_periods() -> list[str]:
 
 
 def payroll_periods() -> list[str]:
-    """有完整工资 / 提成明细的月份，用于报表页默认期间。"""
-    months: set[str] = set()
-    for name in ("salary_legacy.csv", "commission_legacy.csv"):
-        for r in _load(name):
-            p = _source_month(r.get("source_ref") or "", r)
-            if p:
-                months.add(p)
-    return sorted(months)
+    """人员工资可选期间：覆盖所有有数据的月份，一直到最新月份。"""
+    return available_periods()
 
 
 def _empty(name: str, period: str, reason: str) -> dict:
@@ -475,8 +469,40 @@ def _salary(period: str) -> dict:
 
 
 def payroll_detail(period: str) -> dict:
-    """人员工资独立页：工资复算 + 考勤扣款 + 提成，三项同源同期一次返回。"""
-    salary = _salary(period)
+    """人员工资独立页：工资复算 + 考勤扣款 + 提成，三项同源同期一次返回。
+
+    工资口径：已确认期间显示会计确认的最终工资；未确认期间显示系统计算的工资（待确认）；
+    切换点前或无系统试算单的期间沿用线下签字工资表。
+    """
+    if not re.match(r"^\d{4}-\d{2}$", period or ""):
+        return {"error": "期间格式应为 YYYY-MM，例如 2026-12", "period": period or ""}
+    prop = proposal_engine.get(period)
+    rec = ((prop.get("reports") or {}).get("salary") if prop else None) or {}
+    if rec.get("rows") and rec.get("columns"):
+        salary_columns = rec["columns"]
+        salary_rows = [list(r) for r in rec["rows"]]
+        salary_warnings = list(rec.get("warnings") or [])
+        if rec.get("status") == "confirmed":
+            salary_status = "confirmed"
+            salary_label = "最终工资（会计已确认）"
+            salary_note = (f"会计 {rec.get('confirmed_by') or ''} 于 {rec.get('confirmed_at') or ''} "
+                           "确认的最终工资；由 CRM + 钉钉按定稿规则生成，人工兜底值已应用")
+        else:
+            salary_status = "pending"
+            salary_label = "系统计算工资（待确认）"
+            salary_note = "系统按 CRM + 钉钉自动计算的工资，尚未经会计确认，不得作为正式发薪依据"
+        salary_confirmed_by = rec.get("confirmed_by") or ""
+        salary_confirmed_at = rec.get("confirmed_at") or ""
+    else:
+        salary = _salary(period)
+        salary_columns = salary["columns"]
+        salary_rows = salary["rows"]
+        salary_warnings = list(salary.get("warnings") or [])
+        salary_status = "legacy"
+        salary_label = "签字工资表（线下源）"
+        salary_note = "该期间尚无系统试算单，显示签字工资表复算结果"
+        salary_confirmed_by = ""
+        salary_confirmed_at = ""
     attendance_rows = []
     salary_by_name = {r.get("name", "").strip(): r
                       for r in active_rows(_load("salary_legacy.csv"), period)}
@@ -506,7 +532,14 @@ def payroll_detail(period: str) -> dict:
     pending = [i for i in gate.get("items", []) if i.get("status") == "pending"]
     return {
         "name": "payroll", "title": "人员工资", "period": period,
-        "salary": {"columns": salary["columns"], "rows": salary["rows"]},
+        "salary": {"columns": salary_columns, "rows": salary_rows,
+                   "status": salary_status, "label": salary_label,
+                   "note": salary_note, "warnings": salary_warnings,
+                   "confirmed_by": salary_confirmed_by,
+                   "confirmed_at": salary_confirmed_at},
+        "salary_status": salary_status,
+        "salary_label": salary_label,
+        "salary_note": salary_note,
         "attendance": {
             "columns": ["姓名", "应出勤", "实际出勤", "迟到次数", "病假", "事假", "折算旷工",
                         "缺卡", "扣薪天数", "系统扣薪额", "工资表扣款", "差额", "全勤",
@@ -515,6 +548,7 @@ def payroll_detail(period: str) -> dict:
         },
         "commission": {"columns": commission["columns"], "rows": commission["rows"]},
         "payslip_periods": payroll_periods(),
+        "payroll_periods": payroll_periods(),
         "gate": {"block_formal_payroll": bool(pending),
                  "pending": pending, "version": gate.get("version")},
         "note": "工资复算基于签字工资表原列口径；考勤扣款按定稿规则联动绩效；提成为户外阶梯表试算。",

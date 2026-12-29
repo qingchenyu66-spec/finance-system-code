@@ -1176,7 +1176,8 @@ function changePayrollPeriod(v){ payrollPeriod=v; render(); }
 async function exportPayroll(){
   if(!payrollPeriod) return;
   const token = sessionStorage.getItem('finance_token');
-  const res = await fetch(`/api/reports/salary/export?period=${encodeURIComponent(payrollPeriod)}`,
+  const view = window._payrollSalaryStatus==='pending' ? '&view=proposal' : '';
+  const res = await fetch(`/api/reports/salary/export?period=${encodeURIComponent(payrollPeriod)}${view}`,
     {headers:{'Authorization':'Bearer '+token}});
   if(!res.ok){ let m='导出失败'; try{ m=(await res.json()).error||m; }catch(e){} alert(m); return; }
   const blob=await res.blob(), url=URL.createObjectURL(blob), a=document.createElement('a');
@@ -1195,22 +1196,30 @@ async function renderPayroll(main){
   const d = await api('/api/payroll'+(payrollPeriod?`?period=${encodeURIComponent(payrollPeriod)}`:''));
   if(d.error){ main.innerHTML=`<div class="note">${esc(d.error)}</div>`; return; }
   payrollPeriod = d.period;
-  const periods=(d.payslip_periods||[]).map(p=>`<option value="${p}" ${p===d.period?'selected':''}>${p}</option>`).join('');
+  window._payrollSalaryStatus = d.salary_status || '';
+  const periodList = d.payroll_periods || d.payslip_periods || [];
+  const periods=periodList.map(p=>`<option value="${p}" ${p===d.period?'selected':''}>${p}</option>`).join('');
+  const st=d.salary_status;
+  const tagCls=st==='confirmed'?'confirmed':(st==='pending'?'warn':'muted');
+  const statusTag=`<span class="tag ${tagCls}">${esc(d.salary_label||'')}</span>`;
+  const salaryNoteHtml=d.salary_note
+    ? `<div class="note ${st==='confirmed'?'ok':(st==='pending'?'':'blue')}"><b>工资口径：</b>${esc(d.salary_note)}</div>` : '';
   const gateHtml = d.gate && d.gate.block_formal_payroll
     ? `<div class="note"><b>算薪门禁：</b>还有 ${d.gate.pending.length} 项参数未确认，仅可影子试算，不能正式发薪。</div>`
     : `<div class="note ok"><b>算薪门禁：</b>参数已确认，可进入正式算薪流程（仍须会计发起 + 独立批准人批准）。</div>`;
   main.innerHTML = `
-    <div class="panel"><h3>人员工资 · ${esc(d.period)}</h3>
+    <div class="panel"><h3>人员工资 · ${esc(d.period)} ${statusTag}</h3>
       <div class="row">
         <label class="muted" for="payrollPeriod">工资期间</label>
         <select id="payrollPeriod" onchange="changePayrollPeriod(this.value)">${periods}</select>
         <button class="btn primary" onclick="exportPayroll()">导出工资表 CSV</button>
         <span class="muted">${esc(d.note)}</span>
       </div>
+      ${salaryNoteHtml}
       ${gateHtml}
       <div class="note"><b>红色行：</b>该员工处于离职当月，仍计入本期考勤与工资核算，但需财务重点复核；超过最后在职月份的人员不再显示。</div>
     </div>
-    ${payrollTable('工资复算明细（系统 vs 工资表）', d.salary)}
+    ${payrollTable((d.salary&&d.salary.label)||'工资明细', d.salary)}
     ${payrollTable('考勤扣款试算（联动绩效）', d.attendance)}
     ${payrollTable('销售提成绩效（户外阶梯）', d.commission)}`;
 }
