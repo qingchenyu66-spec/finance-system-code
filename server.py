@@ -1185,6 +1185,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(annual_forecast(year))
         if path == "/api/ledger":
             return self.send_json(ledger_engine.get_ledger())
+        if path == "/api/ledger/monthly":
+            period = (qs.get("period") or [""])[0].strip()
+            if not period:
+                period = (ledger_engine.available_months() or [""])[-1]
+            return self.send_json(ledger_engine.monthly_active(period))
         if path == "/api/dingtalk/status":
             cfg = json.loads((ROOT / "config" / "dingtalk.json").read_text(encoding="utf-8"))
             log_path = STAGING / "dingtalk_sync_log.json"

@@ -174,6 +174,67 @@ def delete_record(name: str, operator: str) -> dict:
     return {"ok": True, "name": name}
 
 
+def available_months() -> list[str]:
+    """返回有钉钉月度考勤数据的月份列表（YYYY-MM，升序）。"""
+    import re
+    staging = ROOT / "data" / "staging"
+    months = set()
+    for p in staging.glob("dingtalk_api_????-??.csv"):
+        m = re.search(r"(\d{4}-\d{2})", p.name)
+        if m:
+            months.add(m.group(1))
+    return sorted(months)
+
+
+def monthly_active(period: str) -> dict:
+    """按月份统计在职人员总人数和明细。
+
+    口径与钉钉月度明细、核算完全一致：以当月钉钉考勤 CSV 为名单，
+    经 employee_filter 按人员在职台账过滤（离职当月标红保留、之后剔除）。
+    """
+    import csv
+    import re
+    from engine import employee_filter
+
+    if not re.match(r"^\d{4}-\d{2}$", period or ""):
+        return {"error": "月份格式应为 YYYY-MM", "period": period or ""}
+    months = available_months()
+    if period not in months:
+        return {"error": f"{period} 无钉钉考勤数据", "period": period, "months": months}
+
+    csv_path = ROOT / "data" / "staging" / f"dingtalk_api_{period}.csv"
+    with csv_path.open(encoding="utf-8-sig", newline="") as fh:
+        raw = list(csv.DictReader(fh))
+    active, excluded = employee_filter.split_rows(raw, period)
+    rows = employee_filter.annotate_rows(active, period)
+    ledger = _load_ledger()
+    by_name = {employee_filter.canonical_name(r.get("name")): r
+               for r in ledger.get("records") or []}
+    detail = []
+    for r in rows:
+        name = (r.get("name") or "").strip()
+        rec = by_name.get(employee_filter.canonical_name(name)) or {}
+        detail.append({
+            "name": name,
+            "dept": r.get("dept") or "",
+            "dingtalk_userid": r.get("dingtalk_userid") or "",
+            "status": "离职当月" if r.get("_employee_status") == "last_month" else "在职",
+            "last_work_month": rec.get("last_work_month") or "",
+            "ledger_status": rec.get("status") or "",
+            "source": rec.get("source") or "",
+        })
+    last_month_count = sum(1 for d in detail if d["status"] == "离职当月")
+    return {
+        "period": period,
+        "months": months,
+        "total": len(detail),
+        "last_month_count": last_month_count,
+        "excluded_count": len(excluded),
+        "rows": detail,
+        "note": "口径与系统核算一致：离职员工在最后在职月份仍计入并标红，之后月份剔除；名单来自当月钉钉考勤抓取值，按人员在职台账过滤。",
+    }
+
+
 def _valid_period(s: str) -> bool:
     import re
     return bool(re.match(r"^\d{4}-\d{2}$", s))

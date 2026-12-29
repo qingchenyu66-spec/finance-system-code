@@ -986,6 +986,15 @@ async function renderEmployeeLedger(main){
       <div class="table-wrap"><table><thead><tr><th>姓名</th><th>钉钉用户ID</th><th>状态</th><th>最后在职月</th><th>来源</th><th>备注</th><th>操作</th></tr></thead>
         <tbody>${rows||'<tr><td colspan="7">台账为空，请新增人员</td></tr>'}</tbody></table></div>
     </div>
+    <div class="panel"><h3>按月份查看在职人员</h3>
+      <div class="row">
+        <label>统计月份</label>
+        <select id="ledger-month-select" onchange="loadLedgerMonthly(this.value)"><option value="">加载中…</option></select>
+        <span class="muted">与钉钉月度明细、核算口径一致；离职员工在最后在职月份计入并标红，之后月份剔除</span>
+      </div>
+      <div id="ledger-month-summary" class="kpis"></div>
+      <div id="ledger-month-detail"></div>
+    </div>
     <div class="panel"><h3>钉钉自动抓取 · 待确认</h3>
       <div class="note">由「离职同步器」从钉钉智能人事抓取的结果先进入这里，财务核对后再写入台账。状态：${esc(dr.status||'无草稿')}${dr.generated_at?' · 抓取于 '+esc(dr.generated_at):''}</div>
       ${dr.note?`<div class="note muted">${esc(dr.note)}</div>`:''}
@@ -1000,6 +1009,37 @@ async function renderEmployeeLedger(main){
     </div>`;
   window._ledgerRecords=recs;
   window._ledgerDraftCount=draftRecs;
+  loadLedgerMonthly(window._ledgerMonthlyPeriod||'');
+}
+async function loadLedgerMonthly(period){
+  const sel=document.getElementById('ledger-month-select');
+  const sum=document.getElementById('ledger-month-summary');
+  const box=document.getElementById('ledger-month-detail');
+  if(!sel||!sum||!box) return;
+  try{
+    const url=period?('/api/ledger/monthly?period='+encodeURIComponent(period)):'/api/ledger/monthly';
+    const d=await api(url);
+    if(d.error){ sum.innerHTML=''; box.innerHTML='<div class="note warn-note">'+esc(d.error)+'</div>'; return; }
+    const months=d.months||[];
+    const cur=d.period||period;
+    window._ledgerMonthlyPeriod=cur;
+    sel.innerHTML=months.map(m=>`<option value="${esc(m)}"${m===cur?' selected':''}>${esc(m)}</option>`).join('');
+    sum.innerHTML=`<div class="kpi"><b>${d.total||0}</b><span>${esc(cur)} 在职总人数</span></div>
+      <div class="kpi"><b>${d.last_month_count||0}</b><span>其中离职当月（标红）</span></div>
+      <div class="kpi"><b>${d.excluded_count||0}</b><span>已离职剔除行</span></div>`;
+    const rows=(d.rows||[]).map(r=>`<tr${r.status==='离职当月'?' class="departing-row"':''}>
+      <td class="name-col">${esc(r.name)}</td><td>${esc(r.dept||'—')}</td>
+      <td>${esc(r.dingtalk_userid||'—')}</td><td>${esc(r.status||'—')}</td>
+      <td>${esc(r.last_work_month||'—')}</td><td>${esc(r.ledger_status||'—')}</td>
+      <td>${esc(r.source||'—')}</td></tr>`).join('');
+    box.innerHTML=`<div class="table-wrap"><table><thead><tr><th>姓名</th><th>部门</th><th>钉钉用户ID</th><th>状态</th><th>最后在职月</th><th>台账状态</th><th>来源</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="7">该月无在职人员明细</td></tr>'}</tbody></table></div>
+      ${d.note?`<div class="note muted">${esc(d.note)}</div>`:''}`;
+    if(typeof applyNameColStyle==='function') applyNameColStyle();
+  }catch(e){
+    sum.innerHTML='';
+    box.innerHTML='<div class="note warn-note">月度在职明细加载失败：'+esc(e&&e.message||e)+'</div>';
+  }
 }
 function showLedgerForm(idx){
   const box=document.getElementById('ledger-form-box');
