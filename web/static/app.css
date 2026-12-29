@@ -40,7 +40,7 @@ select,input{padding:7px 10px;border:1px solid var(--line);border-radius:8px;bac
 .table-wrap table td{white-space:normal;line-height:1.45}
 .table-wrap table td[nowrap],.table-wrap table td.num{white-space:nowrap}
 /* 钉钉月度明细：姓名列显示全名，部门列 8 汉字宽，部门与应出勤天数间隔 1 汉字（2026-12-29） */
-.dt-month-table th:nth-child(1),.dt-month-table td:nth-child(1){min-width:3em}
+.dt-month-table th:nth-child(1),.dt-month-table td:nth-child(1){min-width:4em;white-space:nowrap}
 .dt-month-table th:nth-child(2),.dt-month-table td:nth-child(2){min-width:8em;width:8em;max-width:8em;padding-right:0;white-space:normal}
 .dt-month-table th:nth-child(3),.dt-month-table td:nth-child(3){padding-left:1em}
 table{border-collapse:collapse;width:100%;font-size:12px;min-width:700px}
